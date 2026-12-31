@@ -88,6 +88,13 @@ summary{cursor:pointer}
 .lehrer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0,0,0,.25);color:#fff;border-radius:10px;padding:8px 12px;width:12em;max-width:100%}
 .msg{font-size:.9rem}
+.termzeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.termzeile .tl{font-weight:800;color:#00838F;font-size:1.2rem}
+.form input.fx.term{width:min(100%,420px);text-align:left;padding:8px 12px}
+.tasten{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:460px;margin:10px 0}
+.tasten button{font:inherit;font-size:1.15rem;font-weight:700;padding:9px 0;border:2px solid #1b2559;border-radius:10px;background:#eef0f7;color:#1b2559;cursor:pointer;touch-action:manipulation}
+.tasten button:active{background:#d7dcee}.card sup{font-size:.68em;line-height:0;vertical-align:.5em}
+sup.bx{display:inline-block;line-height:1!important;font-size:.6em!important;vertical-align:.75em!important;margin-left:1px}sup.bx .fr{font-size:1em;vertical-align:middle}
+.opts button:has(svg){padding:8px 4px}
 /* Spielfeld */
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .bar .titel{font-weight:700}
@@ -224,7 +231,7 @@ const wahlFeld=(k,sp)=>{const kt=kurzText(sp);return `<div class="fwahl" data-fw
 const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
 const LEVELS=[{nr:1,name:"Von der Änderung zum Bestand",spiele:[{id:"1a",nr:"1-1",name:"Rate ablesen und deuten",gen:(l,i)=>KI.a(l,i)},{id:"1b",nr:"1-2",name:"Gesamtänderung berechnen",gen:(l,i)=>KI.b(l,i)},{id:"1c",nr:"1-3",name:"Zunahme, Abnahme, neuer Bestand",gen:(l,i)=>KI.c(l,i),runde:5}]},
 {nr:2,name:"Das bestimmte Integral",spiele:[{id:"2a",nr:"2-1",name:"Untersumme und Obersumme",gen:(l,i)=>KJ.a(l,i)},{id:"2b",nr:"2-2",name:"Integral aufschreiben und deuten",gen:(l,i)=>KJ.b(l,i)},{id:"2c",nr:"2-3",name:"Mit dem CAS im Sachzusammenhang",gen:(l,i)=>KJ.c(l,i),runde:5}]},
-{nr:3,name:"Stammfunktionen",info:"kommt bald"},
+{nr:3,name:"Stammfunktionen",spiele:[{id:"3a",nr:"3-1",name:"Stammfunktion erkennen und prüfen",gen:(l,i)=>KK.a(l,i)},{id:"3b",nr:"3-2",name:"Stammfunktion bestimmen",gen:(l,i)=>KK.b(l,i)},{id:"3c",nr:"3-3",name:"c bestimmen, auch im Sachzusammenhang",gen:(l,i)=>KK.c(l,i),runde:5}]},
 {nr:4,name:"Der Hauptsatz",info:"kommt bald"},
 {nr:5,name:"Verkettungen mit linearer innerer Funktion",info:"kommt bald"},
 {nr:6,name:"Flächen zwischen Graph und x-Achse",info:"kommt bald"},
@@ -322,7 +329,7 @@ function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=
   if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
     for(let y=Math.ceil(y0/sy)*sy;y<y1-sy*.35;y+=sy)if(Math.abs(y)>1e-9)s+='<path d="M'+n(X(0)-3.5)+' '+n(Y(y))+'h7" stroke="#000"/><text x="'+n(X(0)-6)+'" y="'+n(Y(y)+fs*.35)+'" font-size="'+fs+'" text-anchor="end" '+halo+'>'+rgz(y)+'</text>';}
   if(o.pc&&o.rate!==false)s+=G("rate",o.pc.map(([a,b,u,v],i)=>{const q=o.pc[i+1];return '<path d="M'+n(X(a))+' '+n(Y(u))+'L'+n(X(b))+' '+n(Y(v))+'" stroke="'+RG.r+'" stroke-width="3.6" stroke-linecap="round"/>'+(q&&q[2]!==v?'<path d="M'+n(X(b))+' '+n(Y(v))+'V'+n(Y(q[2]))+'" stroke="'+RG.r+'" stroke-width="1.5" stroke-dasharray="5 4"/>':'');}).join(""));
-  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="";for(let k=0;k<=80;k++){const x=a+(b-a)*k/80;p+=(k?"L":"M")+n(X(x))+" "+n(Y(f(x)));}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
+  (o.fn||[]).forEach(([f,a,b,c,d],i)=>{let p="",auf=true;for(let k=0;k<=400;k++){const x=a+(b-a)*k/400,y=f(x);if(!(y>=y0&&y<=y1)){auf=true;continue;}p+=(auf?"M":"L")+n(X(x))+" "+n(Y(y));auf=false;}s+=G("fn"+i,'<path d="'+p+'" fill="none" stroke="'+c+'" stroke-width="3.6" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>');});
   s+='<text x="'+n(X(x1)-4)+'" y="'+n(Y(0)-8)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+o.ax[0]+'</text><text x="'+n(X(0)+9)+'" y="'+n(Y(y1)+fs-3)+'" font-size="'+(fs+1)+'" font-weight="bold" '+halo+'>'+o.ax[1]+'</text>';
   (o.al||[]).forEach(([t,y,x,c],i)=>s+=G("al"+i,'<text x="'+n(X(t))+'" y="'+n(Y(y)+6)+'" font-size="'+(fs+4)+'" font-weight="bold" text-anchor="middle" fill="'+c+'" '+halo+'>'+x+'</text>'));
   (o.pts||[]).forEach(([t,y,x,dx,dy,c],i)=>s+=G("pt"+i,'<circle cx="'+n(X(t))+'" cy="'+n(Y(y))+'" r="5.5" fill="'+(c||RG.v)+'"/>'+(x?'<text x="'+n(X(t)+dx)+'" y="'+n(Y(y)+dy)+'" font-size="'+(fs+2)+'" font-weight="bold" text-anchor="middle" fill="'+(c||RG.v)+'" '+halo+'>'+x+'</text>':'')));
@@ -493,6 +500,118 @@ function c(lv,i){const t=typ(i,5),C=ctx("c2"),R=rate(lv,C),B0=rnd(2,12)*C.f*2,e=
  const t0=pick([2,3,4]),q=C.f*.3*(lv===2?pick([1,2]):1),p=rund(q*t0*t0),T=t0+rnd(1,2),A=rund(p*t0-q*t0**3/3),X={tx:`${Z(p)} − ${e1(q)}t²`,T};
  return mit(fe(kopf(C,X,B0)+". Wann ist der Bestand am größten und wie groß ist er dann?",`nach @ ${C.z==="Tag"?"Tagen":C.z} &emsp; <span class="zs">B = @ ${e}</span>`,[t0,rund(B0+A)],`r(t) = 0 → t = ${t0}, dort wechselt r von + nach − → ${INT(0,t0,"("+X.tx+")","t")} = ${Z(A)} (CAS) → B(${t0}) = ${Z(B0)} ${e} + ${Z(A)} ${e} = ${Z(rund(B0+A))} ${e}`),"max");}
 return{a,b,c};
+})();
+
+/* ================= Level 3: Stammfunktionen ================= */
+const KK=(()=>{
+const TK="#00838F",XY=["x","y"],T_=t=>'<b style="color:'+TK+'">'+t+'</b>';
+const q=(n,d=1)=>{if(d<0){n=-n;d=-d;}const g=ggT(n,d)||1;return[n/g,d/g];},qv=a=>a[0]/a[1],qm=(a,b)=>q(a[0]*b[0],a[1]*b[1]),qp=(a,b)=>q(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+/* Funktion: {T:[[Faktor, Exponent],…], E: Faktor vor eˣ}; Faktor und Exponent als Bruch [Zähler, Nenner] */
+const fk=(L,E)=>({T:L.map(([c,e])=>[Array.isArray(c)?q(...c):q(c),Array.isArray(e)?q(...e):q(e)]),E:E||0});
+const integ=F=>({T:F.T.map(([c,e])=>{const n=qp(e,[1,1]);return[qm(c,q(n[1],n[0])),n];}),E:F.E});
+const abl=F=>({T:F.T.filter(t=>t[1][0]!==0).map(([c,e])=>[qm(c,e),qp(e,[-1,1])]),E:F.E});
+const ev=(F,x)=>F.T.reduce((s,[c,e])=>s+qv(c)*Math.pow(x,qv(e)),0)+(F.E?F.E*Math.exp(x):0);
+const pot=(e,v)=>e[0]===0?"":e[0]===1&&e[1]===1?v:e[1]===1?v+"<sup>"+Z(e[0])+"</sup>":v+'<sup class="bx">'+(e[0]<0?"−":"")+fr(Math.abs(e[0]),e[1])+"</sup>";
+function tx(F,o){o=o||{};if(o.c){const k=F.T.find(t=>t[1][0]===0),z=k?qp(k[0],q(Math.round(o.c*10),10)):q(Math.round(o.c*10),10);F={T:[...F.T.filter(t=>t[1][0]!==0),[z,[0,1]]],E:F.E};}const v=o.v||"x",G=[...F.T].filter(t=>t[0][0]!==0).sort((a,b)=>qv(b[1])-qv(a[1])).map(([c,e])=>({neg:c[0]<0,z:Math.abs(c[0]),n:c[1],p:pot(e,v)}));
+ if(F.E){const j=G.findIndex(g=>!g.p);G.splice(j<0?G.length:j,0,{neg:F.E<0,z:Math.abs(F.E),n:1,p:"e<sup>x</sup>"});}
+ if(!G.length)return "0"+(o.pc?" + c":"");
+ return G.map((g,i)=>(i?(g.neg?" − ":" + "):(g.neg?"−":""))+(g.n===1?(g.z===1&&g.p?"":g.z):o.dz?dez(g.z/g.n):fr(g.z,g.n)+(g.p?" · ":""))+g.p).join("")+(o.pc?" + c":"");}
+const nz=(a,b)=>{let x;do{x=rnd(a,b);}while(!x);return x;};
+/* ----- freie Termeingabe ----- */
+function parseTerm(src){
+  let s=String(src).replace(/^.*=/,"").replace(/\s+/g,"").replace(/[·*×]/g,"*").replace(/,/g,".").replace(/[−–]/g,"-").replace(/X/g,"x")
+    .replace(/½/g,"(1/2)").replace(/⅓/g,"(1/3)").replace(/¼/g,"(1/4)").replace(/⅔/g,"(2/3)").replace(/¾/g,"(3/4)")
+    .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^("+m.split("").map(c=>c==="⁻"?"-":"⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c)).join("")+")");
+  let i=0;const pk=()=>s[i];
+  function expr(){let v=term();while(pk()==="+"||pk()==="-"){const op=s[i++],r=term(),l=v;v=op==="+"?x=>l(x)+r(x):x=>l(x)-r(x);}return v;}
+  function term(){let v=fac();for(;;){const c=pk();if(c==="*"||c==="/"){i++;const r=fac(),l=v;v=c==="*"?x=>l(x)*r(x):x=>l(x)/r(x);}
+    else if(c&&/[0-9.xe(√∛]/.test(c)){const r=fac(),l=v;v=x=>l(x)*r(x);}else break;}return v;}
+  function fac(){if(pk()==="-"){i++;const f=fac();return x=>-f(x);}if(pk()==="+"){i++;return fac();}
+    const b=bas();if(pk()==="^"){i++;const e=fac();return x=>Math.pow(b(x),e(x));}return b;}
+  function bas(){const c=pk();
+    if(c==="("){i++;const v=expr();if(pk()!==")")throw 0;i++;return v;}
+    if(c==="√"){i++;const a=bas2();return x=>Math.sqrt(a(x));}
+    if(c==="∛"){i++;const a=bas2();return x=>Math.cbrt(a(x));}
+    if(c==="x"){i++;return x=>x;}
+    if(c==="e"){i++;return()=>Math.E;}
+    const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(m){i+=m[0].length;const n=+m[0];return()=>n;}throw 0;}
+  function bas2(){const b=bas();if(pk()==="^"){i++;const e=fac();return x=>Math.pow(b(x),e(x));}return b;}
+  if(!s)throw 0;const f=expr();if(i<s.length)throw 0;return f;}
+const TAS=["x","e","^","²","³","√","⌫","(",")","/","·","−","+","c"],tas=v=>'<div class="tasten">'+TAS.map(k=>{const z=k==="x"?v:k;return '<button type="button" tabindex="-1" data-ins="'+z+'">'+z+'</button>';}).join("")+'</div>';
+/* exakt: c muss stimmen; sonst zählt jede Stammfunktion, mit + c, mit einer Zahl oder ohne */
+function pr(src,F,pos,exakt){let s=String(src).replace(/^.*=/,"").replace(/t/gi,"x");if(!s.trim())return false;
+ const xs=pos?[.37,.81,1.29,2.17,3.43]:[-2.31,-1.13,.37,1.29,2.71],mitC=/c/i.test(s);if(exakt&&mitC)return false;
+ const L=[1.37,-2.9].map(k=>{let g;try{g=parseTerm(s.replace(/c/gi,"("+k+")"));}catch(e){return null;}const d=xs.map(x=>g(x)-F(x));return d.every(isFinite)&&d.every(y=>Math.abs(y-d[0])<1e-6*Math.max(1,Math.abs(F(xs[4]))))?d[0]:null;});
+ if(L[0]===null||L[1]===null)return false;if(mitC&&Math.abs(L[0]-L[1])<1e-6)return false;return exakt?Math.abs(L[0])<1e-6:true;}
+function te(fr_,F,loes,ex,o){o=o||{};const v=o.v||"x";return{q:fr_,svg:o.svg||"",form:'<div class="termzeile"><span class="tl">'+(o.n||"F(x)")+' =</span><input class="fx term" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Term"></div>'+tas(v)+'<div class="mhilf">Hochzahlen mit ^, Brüche als Hochzahl in Klammern: '+v+'^(3/2)</div>',
+  check:w=>[pr(w[0],F,o.pos,o.exakt)],loes:(o.n||"F(x)")+" = "+loes,ex,kat:loes,
+  tipp:w=>{let s=String(w[0]).replace(/^.*=/,"").replace(/t/gi,"x").replace(/c/gi,"1");try{parseTerm(s);}catch(e){return"Die Eingabe ist nicht lesbar. Prüfe Klammern und Zeichen.";}return/\^\-?\d+\/\d/.test(s.replace(/\s/g,""))?"Setze Brüche im Exponenten in Klammern.":"Leite deinen Term ab und vergleiche mit der gegebenen Funktion.";}};}
+const mc2=(f,svg,ok,w,ex)=>mc(f,svg,ok,shuffle([...new Set(w)]),ex);
+/* ganzrationale Funktion, deren Stammfunktion glatte Faktoren hat */
+function poly(lv){const n=lv===0?2:3,E=shuffle(lv===2?[0,1,2,3,4,5]:lv===1?[0,1,2,3]:[0,1,2]).slice(0,n).sort((a,b)=>b-a);
+ return fk(E.map((e,i)=>{let c;if(lv===2&&Math.random()<.5)c=[nz(-3,3),pick([1,2])];else c=lv===1&&Math.random()<.35?nz(-2,2):nz(lv===0?1:-3,3)*(e+1);if(i===0&&!Array.isArray(c))c=Math.abs(c);return[c,e];}));}
+const probe=(F,o)=>"Probe: F′(x) = "+tx(abl(F),o);
+/* ----- 3-1 Stammfunktion erkennen und prüfen ----- */
+const SC=[["Eine Funktion hat unendlich viele Stammfunktionen.",1,"Sie unterscheiden sich nur um eine Konstante c."],["Ist F eine Stammfunktion von f, dann auch F(x) + 5.",1,"Die 5 fällt beim Ableiten weg."],["Ist F eine Stammfunktion von f, dann auch 2 · F(x).",0,"Beim Ableiten entsteht 2 · f(x), nicht f(x)."],["F ist eine Stammfunktion von f, wenn f′(x) = F(x) gilt.",0,"Umgekehrt: F′(x) = f(x)."],["Die Graphen aller Stammfunktionen von f sind in y-Richtung gegeneinander verschoben.",1,"F(x) + c verschiebt den Graphen nach oben oder unten."],["Alle Stammfunktionen von f haben dieselben Nullstellen.",0,"Beim Verschieben nach oben oder unten ändern sich die Nullstellen."],["Alle Stammfunktionen von f haben an der Stelle 1 denselben Anstieg.",1,"Der Anstieg ist immer f(1)."],["Wo f(x) = 0 ist, hat der Graph von F den Anstieg 0.",1,"Der Anstieg von F ist f(x)."],["Wo f positiv ist, fällt der Graph von F.",0,"Ist der Anstieg positiv, steigt der Graph."],["f(x) = e<sup>x</sup> ist eine Stammfunktion von sich selbst.",1,"(e<sup>x</sup>)′ = e<sup>x</sup>"]];
+const mini=f=>rateSvg({w:[-3.4,3.8,-3.6,3.6],ls:[1,1],zahlen:false,ax:XY,pc:[],fn:[[f,-3.3,3.6,TK]],W:200,H:190,plain:1});
+const gross=(f,w)=>rateSvg({w:w||[-3.6,4,-3.6,3.8],ls:[1,1],ax:XY,pc:[],fn:[[f,-3.5,3.8,RG.b]],W:400,H:290});
+function a(lv,i){const t=typ(i,6);
+ if(t===0||t===2){const f=poly(lv),F=integ(f),c=lv?nz(-6,6):0,o={c};
+  if(t===0){const roh={T:f.T.map(([k,e])=>[k,qp(e,[1,1])]),E:0},mal={T:f.T.map(([k,e])=>[qm(k,qp(e,[1,1])),qp(e,[1,1])]),E:0},alt={T:F.T.map(([k],j)=>[k,f.T[j][1]]),E:0};
+   return mit(mc2(B_("f(x) = "+tx(f))+". Welche Funktion ist eine Stammfunktion von f?","",tx(F,o),[tx(abl(f),o),tx(roh,o),tx(mal,o),tx(alt,o)].filter(x=>x!==tx(F,o)),probe(F)+" = f(x)"),"wahl");}
+  const F2={T:f.T.map(([k,e])=>[k,qp(e,[1,1])]),E:0},ok=abl(F2);
+  return mit(mc2(T_("F(x) = "+tx(F2,o))+" ist eine Stammfunktion von f. Welche Funktion ist f?","",tx(ok),[tx(integ(F2)),tx({T:F2.T.map(([k,e])=>[k,qp(e,[-1,1])]),E:0}),tx({T:F2.T.map(([k,e])=>[qm(k,e),e]),E:0}),tx({T:ok.T.map(([k,e],j)=>[j?k:qm(k,[2,1]),e]),E:0})].filter(x=>x!==tx(ok)),"f(x) = F′(x) = "+tx(ok)),"rueck");}
+ if(t===1){const f=poly(lv),F=integ(f),ok=Math.random()<.5,c=nz(-9,9),G={T:F.T.map(([k,e])=>[k,e]),E:0};
+  if(!ok){const j=rnd(0,G.T.length-1);G.T[j]=[lv===0?qm(G.T[j][0],[2,1]):qp(G.T[j][0],[1,1]),G.T[j][1]];if(!G.T[j][0][0])G.T[j]=[[2,1],G.T[j][1]];}
+  return mit(stimmt(T_("F(x) = "+tx(G,{c}))+" ist eine Stammfunktion von "+B_("f(x) = "+tx(f))+".",ok,probe(G)+(ok?" = f(x)":". Das ist nicht f(x).")),"probe");}
+ if(t===3){const x=zk("sc3",SC);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);}
+ if(t===4){const s=pick([1,-1]),x0=rnd(-1,2);
+  if(lv===0||lv===1&&Math.random()<.5)return mit(num("Das ist der Graph von "+B_("f")+". An welcher Stelle hat der Graph von "+T_("F")+" den Anstieg 0?",x0,"","Der Anstieg von F ist f(x). Bei x = "+Z(x0)+" ist f(x) = 0.",gross(x=>s*(x-x0))),"g0");
+  if(lv===1){const F=x=>s*.5*(x-x0)**2-s*1.5,L=[F,x=>-F(x),x=>s];const o=L.map(mini);return mit(mc("Das ist der Graph von "+B_("f")+". Welcher Graph gehört zu einer Stammfunktion "+T_("F")+"?",gross(x=>s*(x-x0)),o[0],[o[1],o[2]],"Links von x = "+Z(x0)+" ist f "+(s>0?"negativ, dort fällt F. Rechts davon ist f positiv, dort steigt F.":"positiv, dort steigt F. Rechts davon ist f negativ, dort fällt F.")),"g1");}
+  const p=rnd(-2,0),d=rnd(2,3),r=p+d,k=s*(d===2?1.5:1),ho=Math.random()<.5,x=(s>0)===ho?p:r;return mit(num("Das ist der Graph von "+B_("f")+". An welcher Stelle hat der Graph von "+T_("F")+" einen "+(ho?"Hochpunkt":"Tiefpunkt")+"?",x,"","Bei x = "+Z(x)+" wechselt f von "+(ho?"+ nach −":"− nach +")+". Dort hat F einen "+(ho?"Hochpunkt.":"Tiefpunkt."),gross(x=>k*(x-p)*(x-r))),"g2");}
+ const c1=nz(-9,9),d=nz(-8,8);
+ if(lv===0){const F=integ(poly(0)),c2=c1+d||c1+d+1,D=c2-c1;return mit(num(T_("F(x) = "+tx(F,{c:c1}))+" und "+T_("G(x) = "+tx(F,{c:c2}))+" haben dieselbe Ableitung. Um wie viele Einheiten liegt der Graph von G "+(D>0?"über":"unter")+" dem Graphen von F?",Math.abs(D),"",(D>0?ZK(c2)+" − "+ZK(c1):ZK(c1)+" − "+ZK(c2))+" = "+Math.abs(D)),"vs");}
+ const x1=rnd(0,3),x2=x1+rnd(1,4),y1=rnd(-5,9),y2=rnd(-5,12);return mit(num("F und G sind Stammfunktionen derselben Funktion. Es gilt F("+x1+") = "+Z(y1)+", G("+x1+") = "+Z(y1+d)+" und F("+x2+") = "+Z(y2)+". Berechne G("+x2+").",y2+d,"","Der Abstand ist überall gleich: "+Z(y1+d)+" − "+ZK(y1)+" = "+Z(d)+" → G("+x2+") = "+Z(y2)+(d<0?" − ":" + ")+Math.abs(d)+" = "+Z(y2+d)),"vs");}
+/* ----- 3-2 Stammfunktion bestimmen ----- */
+const BRU=(k,n)=>fr(Math.abs(k),"x"+(n>1?"<sup>"+n+"</sup>":"")),fra=f=>B_("f(x) = "+f)+". Gib eine Stammfunktion an.";
+function b(lv,i){const t=typ(i,7);
+ if(t===0){const f=poly(lv),F=integ(f);return mit(te(fra(tx(f)),x=>ev(F,x),tx(F,{pc:1}),"Jeden Summanden einzeln integrieren. "+probe(F)),"po");}
+ if(t===1){const n=rnd(2,lv===0?5:8),k=lv===0?n+1:lv===1?nz(-4,4)*(n+1):[nz(-5,5),pick([2,3])],f=fk([[k,n]]),F=integ(f);return mit(te(fra(tx(f)),x=>ev(F,x),tx(F,{pc:1}),"Neuer Exponent: "+(n+1)+", durch "+(n+1)+" dividieren."),"p1");}
+ if(t===2){const E=nz(lv===0?1:-6,6),n=rnd(lv===0?0:1,lv===2?4:2),k=nz(lv===0?1:-4,4)*(lv===2?1:n+1),f=fk([[k,n]],E),F=integ(f);return mit(te(fra(tx(f)),x=>ev(F,x),tx(F,{pc:1}),"e<sup>x</sup> bleibt beim Integrieren gleich, der Faktor davor auch."),"e");}
+ if(t===3){const n=rnd(2,lv===0?3:5),k=lv===0?n-1:nz(-3,3)*(n-1),L=[[k,-n]];if(lv===2)L.push([nz(-3,3)*2,1]);const f=fk(L),F=integ(f),zu=lv===2?(L[1][0]<0?" − ":" + ")+tx(fk([[Math.abs(L[1][0]),1]])):"",h=(k<0?"−":"")+BRU(k,n)+zu;
+  if(lv===0){const g=tx(F,{pc:1});return mit(mc2(B_("f(x) = "+h)+". Welche Funktion ist eine Stammfunktion?","",g,[tx(fk([[k,-n-1]]),{pc:1}),tx(fk([[1,-(n-1)]]),{pc:1}),tx(fk([[-n*k,-n-1]]),{pc:1})].filter(x=>x!==g),"Umschreiben: f(x) = "+tx(f)+" → neuer Exponent "+Z(-n+1)+", durch "+ZK(-n+1)+" dividieren."),"br");}
+  return mit(te(fra(h)+" (x > 0)",x=>ev(F,x),tx(F,{pc:1}),"Umschreiben: f(x) = "+tx(f)+" → neuer Exponent "+Z(-n+1)+", durch "+ZK(-n+1)+" dividieren.",{pos:1}),"br");}
+ if(t===4){let f,h;if(lv===0){const s=nz(-5,5);f=fk([[1,2],[s,1]]);h="x · (x "+(s<0?"− ":"+ ")+Math.abs(s)+")";}
+  else if(lv===1){const s=nz(-6,6);f=fk([[1,2],[2*s,1],[s*s,0]]);h="(x "+(s<0?"− ":"+ ")+Math.abs(s)+")²";}
+  else if(Math.random()<.5){const s=nz(-5,5);f=fk([[1,3],[s,2]]);h="x² · (x "+(s<0?"− ":"+ ")+Math.abs(s)+")";}
+  else{const p=rnd(1,5);let r=rnd(1,6);if(r===p)r++;f=fk([[1,2],[p-r,1],[-p*r,0]]);h="(x + "+p+") · (x − "+r+")";}
+  const F=integ(f);return mit(te(fra(h),x=>ev(F,x),tx(F,{pc:1}),"Erst ausmultiplizieren: f(x) = "+tx(f)),"kl");}
+ if(t===5){const v=lv===0?0:rnd(0,lv),k=lv===0?pick([3,6]):nz(-4,4)*3;let f,h;if(v===0){f=fk([[k,[1,2]]]);h=(k===1?"":Z(k)+" · ")+"√x";}else if(v===1){f=fk([[k,[-1,2]]]);h=(k<0?"−":"")+fr(Math.abs(k),"√x");}else{const m=nz(-3,3);f=fk([[k,[1,2]],[m,0]]);h=Z(k)+" · √x "+(m<0?"− ":"+ ")+Math.abs(m);}
+  const F=integ(f),ex="Umschreiben: f(x) = "+tx(f)+" → durch "+(v===1?fr(1,2)+" dividieren heißt mit 2 multiplizieren.":fr(3,2)+" dividieren heißt mit "+fr(2,3)+" multiplizieren.");
+  if(lv===0){const g=tx(F,{pc:1});return mit(mc2(B_("f(x) = "+h)+". Welche Funktion ist eine Stammfunktion?","",g,[tx(fk([[k,[3,2]]]),{pc:1}),tx(fk([[[k*3,2],[3,2]]]),{pc:1}),tx(fk([[[k,2],[-1,2]]]),{pc:1})],ex),"wu");}
+  return mit(te(fra(h)+(v===1?" (x > 0)":" (x ≥ 0)"),x=>ev(F,x),tx(F,{pc:1}),ex,{pos:1}),"wu");}
+ const w=rnd(0,2);
+ if(w===0){const L=shuffle([fr(1,"x²"),"√x","x","x³",fr(1,"√x"),fr(1,"x³"),"e<sup>x</sup>"]).slice(0,3);return mit(mc("Bei welcher Funktion versagt die Potenzregel, weil man durch 0 dividieren müsste?","",fr(1,"x"),L,fr(1,"x")+" = x<sup>−1</sup> → der neue Exponent wäre −1 + 1 = 0"),"fa");}
+ if(w===1){const n=lv===0?rnd(2,9):lv===1?-rnd(2,6):pick([[1,2],[-1,2],[1,3],[2,3],[3,2]]),e=Array.isArray(n)?n:[n,1],m=qp(e,[1,1]);return mit(fe("f(x) = "+tx(fk([[1,e]]))+" wird integriert. Wie groß ist der neue Exponent?","neuer Exponent: @",[m[1]===1?m[0]:m[0]+"/"+m[1]],(e[1]>1?(e[0]<0?"−":"")+fr(Math.abs(e[0]),e[1]):Z(e[0]))+" + 1 = "+(m[1]>1?(m[0]<0?"−":"")+fr(Math.abs(m[0]),m[1]):Z(m[0])),{h:"Brüche mit Schrägstrich eingeben, z. B. 3/4"}),"fb");}
+ const s=rnd(2,9),n=rnd(1,lv+2),g=n===1?"x":"x<sup>"+n+"</sup>";return mit(mc2("🦊 rechnet: f(x) = "+g+" · (x + "+s+") → F(x) = "+tx(integ(fk([[1,n]])))+" · ("+HB+" · x² + "+s+"x) + c. Was ist passiert?","","Er hat die Faktoren einzeln integriert.",["Er hat abgeleitet statt integriert.","Er hat + c vergessen.","Alles ist richtig."],"Erst ausmultiplizieren: f(x) = "+tx(fk([[1,n+1],[s,n]]))),"fc");}
+/* ----- 3-3 c bestimmen, auch im Sachzusammenhang ----- */
+const kp=(C,r,T,B0)=>C.n+": "+R_("r(t) = "+r)+" (t in "+(C.z==="Tag"?"Tagen":C.z)+", r in "+RE(C)+"), 0 ≤ t ≤ "+T+(B0!=null?", "+B_("B(0) = "+Z(B0)+" "+C.e):"");
+function ra(lv,C){const T=rnd(3,8)*(lv===2?1:1),g=C.f*(lv===0?1:pick([1,2]));if(lv===2){const k=C.f*.3,n=Math.ceil(T*T*k/C.f)*C.f;return{f:fk([[n,0],[[-Math.round(k*10),10],2]]),T};}const m=2*g,n=m*rnd(T,T+4);return{f:fk([[n,0],[lv===0&&Math.random()<.5?m:-m,1]]),T};}
+const evt=(F,x)=>rund(ev(F,x)),D={dz:1,v:"t"},sort=f=>tx(f,D);
+function c(lv,i){const t=typ(i,5);
+ if(t===0){let f,F,x,y0,c0,y;do{f=poly(Math.min(lv,1));F=integ(f);x=lv===0?rnd(1,2):nz(-2,3);y0=ev(F,x);c0=nz(-9,9);y=rund(y0+c0);}while(y!==Math.round(y)||Math.abs(y)>60);
+  const fr0=B_("f(x) = "+tx(f))+". Der Graph von F geht durch P("+Z(x)+" | "+Z(y)+"). ",ex="F(x) = "+tx(F,{pc:1})+" → F("+Z(x)+") = "+Z(rund(y0))+" + c = "+Z(y)+" → c = "+Z(c0);
+  return mit(lv===2?te(fr0+"Gib F vollständig an.",z=>ev(F,z)+c0,tx(F,{c:c0}),ex,{exakt:1}):num(fr0+"Berechne c in F(x) = "+tx(F,{pc:1})+".",c0,"",ex),"pt");}
+ if(t===1){const E=nz(lv===0?1:-5,5),k=lv===2?nz(-4,4):0,f=fk(k?[[k,0]]:[],E),F=integ(f),c0=nz(-8,8),y=E+c0;return mit(num(B_("f(x) = "+tx(f))+". Der Graph von F geht durch P(0 | "+Z(y)+"). Berechne c.",c0,"","F(x) = "+tx(F,{pc:1})+" → e<sup>0</sup> = 1 → "+Z(E)+" + c = "+Z(y)+" → c = "+Z(c0)),"ex");}
+ const C=ctx("k3"),R=ra(lv,C),F=integ(R.f),r=sort(R.f),B0=rnd(2,12)*C.f*2,e=C.e,Bt=tx(F,{...D,c:B0});
+ if(t===2){const T=R.T,A=evt(F,T);return mit(num(kp(C,r,T,B0)+". Berechne ohne CAS den Bestand nach "+NZ(C,T)+".",rund(A+B0),e,"B(t) = "+Bt+" → B("+T+") = "+Z(A)+" + "+Z(B0)+" = "+Z(rund(A+B0))+" → "+Z(rund(A+B0))+" "+e),"B");}
+ if(t===3){if(lv===2)return mit(te(kp(C,r,R.T,B0)+". Stelle B(t) auf.",x=>ev(F,x)+B0,Bt,"B ist die Stammfunktion von r, für die B(0) = "+Z(B0)+" gilt.",{n:"B(t)",v:"t",exakt:1}),"Bt");
+  const roh={T:R.f.T.map(([k,x])=>[k,qp(x,[1,1])]),E:0};return mit(mc2(kp(C,r,R.T,B0)+". Welche Funktion beschreibt den Bestand?","","B(t) = "+Bt,["B(t) = "+tx(F,D),"B(t) = "+tx(roh,{...D,c:B0}),"B(t) = "+tx(R.f,{...D,c:B0}),"B(t) = "+tx(F,{...D,c:-B0})],"B(t) = "+tx(F,{...D,pc:1})+", B(0) = "+Z(B0)+" → c = "+Z(B0)),"Bw");}
+ const W=pick([["Ein E-Scooter","s"],["Der 🦊 auf dem Skateboard","s"],["Eine Drohne","s"]]),T=rnd(2,6)*(lv===2?1:2),a0=pick([.2,.4,.6]),v0=lv===0?0:rnd(1,4),s0=lv===0?0:rnd(2,15),f=fk([[[Math.round(a0*10),10],1],...(v0?[[v0,0]]:[])]),S_=integ(f),w=evt(S_,T);
+ const v=tx(f,D);
+ if(lv===2)return mit(num(W[0]+" ist mit "+R_("v(t) = "+v)+" unterwegs (t in s, v in m/s). Nach "+T+" s zeigt die Messung "+B_("s("+T+") = "+Z(rund(w+s0))+" m")+". Bei welchem Weg begann sie?",s0,"m","s(t) = "+tx(S_,{...D,pc:1})+" → "+Z(w)+" + c = "+Z(rund(w+s0))+" → c = s(0) = "+s0+" → "+s0+" m"),"weg");
+ return mit(num(W[0]+" ist mit "+R_("v(t) = "+v)+" unterwegs (t in s, v in m/s). Am Anfang ist "+B_("s(0) = "+s0+" m")+". Wie groß ist der Weg s nach "+T+" s?",rund(w+s0),"m","s(t) = "+tx(S_,{...D,c:s0})+" → s("+T+") = "+Z(rund(w+s0))+" → "+Z(rund(w+s0))+" m"),"weg");}
+return{a,b,c,pr,fk,ev,integ};
 })();
 
 const BOSS={id:"m",name:"Endgegner",gen:(lv,i)=>{const L=ALLE.filter(t=>stars(t.id)>=1||(S.lehrer&&!ALLE.some(x=>stars(x.id))));return pick(L).gen(lv);}};
@@ -725,6 +844,11 @@ function sternFlug(fertig){
     st.animate([{transform:"translate(0,0) scale(1) rotate(0deg)"},{transform:`translate(${dx}px,${dy}px) scale(.18) rotate(360deg)`}],{duration:850,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).onfinish=()=>{st.remove();fertig();};
   },350);
 }
+app.addEventListener("click",e=>{const b=e.target.closest("[data-ins]");if(!b)return;const inp=app.querySelector("input.term");if(!inp||inp.disabled)return;
+  const t=b.dataset.ins,p=inp.selectionStart??inp.value.length,q=inp.selectionEnd??p;
+  if(t==="⌫"){const a=p===q?Math.max(0,p-1):p;inp.value=inp.value.slice(0,a)+inp.value.slice(q);inp.setSelectionRange(a,a);}
+  else{inp.value=inp.value.slice(0,p)+t+inp.value.slice(q);inp.setSelectionRange(p+t.length,p+t.length);}
+  inp.classList.remove("gelb");inp.focus();});
 home();
 })();
 </script>
