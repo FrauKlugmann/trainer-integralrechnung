@@ -223,7 +223,7 @@ const kurzText=sp=>{const k=(sp||[]).filter(s=>s.runde&&s.runde<=5);return !k.le
 const wahlFeld=(k,sp)=>{const kt=kurzText(sp);return `<div class="fwahl" data-fw="${k}"><div class="fwz"><span>Erlaubte Fehler:</span><span class="fwk" role="group" aria-label="Erlaubte Fehler wählen">${[0,1,2].map(i=>`<button type="button" data-f="${i}" aria-pressed="${fehlerWahl(k)===i}">${i}</button>`).join("")}</span></div>${kt?`<small${fehlerWahl(k)===2?"":' class="weg"'}>${kt}</small>`:""}</div>`;};
 const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h;};
 const LEVELS=[{nr:1,name:"Von der Änderung zum Bestand",spiele:[{id:"1a",nr:"1-1",name:"Rate ablesen und deuten",gen:(l,i)=>KI.a(l,i)},{id:"1b",nr:"1-2",name:"Gesamtänderung berechnen",gen:(l,i)=>KI.b(l,i)},{id:"1c",nr:"1-3",name:"Zunahme, Abnahme, neuer Bestand",gen:(l,i)=>KI.c(l,i),runde:5}]},
-{nr:2,name:"Das bestimmte Integral",info:"kommt bald"},
+{nr:2,name:"Das bestimmte Integral",spiele:[{id:"2a",nr:"2-1",name:"Untersumme und Obersumme",gen:(l,i)=>KJ.a(l,i)},{id:"2b",nr:"2-2",name:"Integral aufschreiben und deuten",gen:(l,i)=>KJ.b(l,i)},{id:"2c",nr:"2-3",name:"Mit dem CAS im Sachzusammenhang",gen:(l,i)=>KJ.c(l,i),runde:5}]},
 {nr:3,name:"Stammfunktionen",info:"kommt bald"},
 {nr:4,name:"Der Hauptsatz",info:"kommt bald"},
 {nr:5,name:"Verkettungen mit linearer innerer Funktion",info:"kommt bald"},
@@ -295,6 +295,12 @@ const stimmt=(q,ok,ex)=>mc("Stimmt das? &ensp;"+q,"",ok?"stimmt":"stimmt nicht",
 const RG={r:"#C62828",b:"#1565C0",p:"#2E7D32",m:"#E65100",v:"#6A1B9A"};
 const rgz=x=>String(Math.round(x*100)/100).replace(".",",").replace("-","−");
 const rgB=(pc,B0,t)=>{let B=B0;for(const [a,b,u,v] of pc){if(t<=a)break;const e=Math.min(t,b);B+=u*(e-a)+(v-u)/(b-a)*(e-a)**2/2;}return B;};
+/* ─── Woche 2: Rechtecke und Integral ─── */
+/* Streifen [von, bis, Höhe]; art "u" Untersumme, "o" Obersumme, "l" linker Rand; ext = Stellen mit Extremwert */
+const STR=(f,a,b,n,art,ext)=>Array.from({length:n},(_,i)=>{const h=(b-a)/n,p=a+i*h,q=p+h,v=[f(p),f(q),...(ext||[]).filter(e=>e>p&&e<q).map(f)];return [p,q,art==="l"?f(p):art==="u"?Math.min(...v):Math.max(...v)];});
+const SUM=L=>Math.round(L.reduce((s,[p,q,y])=>s+(q-p)*y,0)*1e6)/1e6;
+/* Integral: untere Grenze, obere Grenze, Term, Variable */
+const INT=(a,b,f,v)=>'<span class="int" style="display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1.05"><span style="font:400 2.1em/1 Times New Roman,serif">∫</span><span style="display:inline-flex;flex-direction:column;justify-content:space-between;height:2.8em;font-size:.68em;margin:0 .45em 0 .3em"><span>'+b+'</span><span style="margin-left:-.35em">'+a+'</span></span><span>'+f+' d'+(v||"x")+'</span></span>';
 /* o: w=[t0,t1,y0,y1], ls=[sx,sy], ax=[waagerecht, senkrecht], W,H,max · pc=[[von,bis,r1,r2]] · fill=[[von,bis]] · al=[[t,y,Text,Farbe]] · fn=[[f,a,b,Farbe,Strich]] · pts=[[t,y,Text,dx,dy,Farbe]] · g=[Gitter x, y] · ids */
 function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=>L+(x-x0)/(x1-x0)*(W-2*L),Y=y=>T+(y1-y)/(y1-y0)*(H-2*T),n=v=>v.toFixed(1),fs=o.fs||13;
   const G=(k,t)=>o.ids&&o.ids[k]?'<g class="tel" data-id="'+o.ids[k]+'">'+t+'</g>':t;
@@ -306,6 +312,11 @@ function rateSvg(o){const W=o.W||440,H=o.H||250,L=14,T=12,[x0,x1,y0,y1]=o.w,X=x=
   const fl=(a,b)=>{let t="";for(const [p,q,u,v] of o.pc){const A=Math.max(a,p),E=Math.min(b,q);if(E<=A)continue;const f=x=>u+(v-u)*(x-p)/(q-p),cut=[A];if(f(A)*f(E)<-1e-9)cut.push(p-u*(q-p)/(v-u));cut.push(E);
     for(let i=0;i<cut.length-1;i++){const c=cut[i],d=cut[i+1],neg=f((c+d)/2)<0;t+='<path d="M'+n(X(c))+' '+n(Y(0))+'L'+n(X(c))+' '+n(Y(f(c)))+'L'+n(X(d))+' '+n(Y(f(d)))+'L'+n(X(d))+' '+n(Y(0))+'z" fill="'+(neg?'#FBE3D6':'#C5DFC7')+'"/>';if(neg){let q="";const a=X(c),e=X(d),yv=x=>Y(f(c+(x-a)/(e-a)*(d-c))),A0=Y(0);for(let k=a-H;k<e+H;k+=8){let p=null;for(let i=0;i<=H;i+=1.5){const x=k+i,y=A0+H-i;if(x>=a&&x<=e&&y>=A0&&y<=yv(x))(p=p||[x,y,x,y]).splice(2,2,x,y);}if(p)q+='M'+n(p[0])+' '+n(p[1])+'L'+n(p[2])+' '+n(p[3]);}t+='<path d="'+q+'" stroke="#E65100" stroke-width="1.7" fill="none"/>';}}}return t;};
   (o.fill||[]).forEach(([a,b],i)=>s+=G("fill"+i,fl(a,b)));
+  /* flf = [[f, a, b, Farbe]] Fläche unter einer Kurve · re = [[Streifen, "u"|"o", Höhen anschreiben]] */
+  (o.flf||[]).forEach(([f,a,b,c],i)=>{let p='M'+n(X(a))+' '+n(Y(0));for(let k=0;k<=60;k++){const x=a+(b-a)*k/60;p+='L'+n(X(x))+' '+n(Y(f(x)));}s+=G("flf"+i,'<path d="'+p+'L'+n(X(b))+' '+n(Y(0))+'z" fill="'+(c||"#BFE3E6")+'"/>');});
+  (o.re||[]).forEach(([L,art,v],i)=>{const ob=art==="o",col=ob?RG.m:RG.p;let t="",z="";L.forEach(([p,q,y])=>{const x=X(p),w=X(q)-x,yy=Y(Math.max(y,0)),h=Y(0)-yy;if(h<.4)return;t+='<rect x="'+n(x)+'" y="'+n(yy)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+(ob?"#FBE3D6":"#B4D6B7")+'" stroke="'+(w>5?col:"none")+'" stroke-width="'+(w>14?1.8:.8)+'"/>';
+    if(ob){let d="";for(let k=Math.ceil((x-h)/8)*8;k<x+w;k+=8){const A=Math.max(k,x),E=Math.min(k+h,x+w);if(E>A)d+='M'+n(A)+' '+n(yy+h-(A-k))+'L'+n(E)+' '+n(yy+h-(E-k));}t+='<path d="'+d+'" stroke="'+col+'" stroke-width="1.1" fill="none"/>';}
+    if(v)z+='<text x="'+n(x+w/2)+'" y="'+n(ob?yy-5:yy+15)+'" font-size="'+fs+'" font-weight="bold" text-anchor="middle" fill="'+(ob?"#BF360C":"#1B5E20")+'" '+halo+'>'+rgz(y)+'</text>';});s+=G("re"+i,t+z);});
   s+='<path d="M'+n(X(x0))+' '+n(Y(0))+'H'+n(X(x1))+'M'+n(X(0))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#000" stroke-width="1.6"/><path d="M'+n(X(x1)+6)+' '+n(Y(0))+'l-10 -4.5v9zM'+n(X(0))+' '+n(Y(y1)-7)+'l-4.5 10h9z"/>';
   (o.vl||[]).forEach(x=>s+='<path d="M'+n(X(x))+' '+n(Y(y0))+'V'+n(Y(y1))+'" stroke="#888" stroke-dasharray="5 4"/>');
   if(o.zahlen!==false){for(let x=sx;x<x1-sx*.3;x+=sx)s+='<path d="M'+n(X(x))+' '+n(Y(0)-3.5)+'v7" stroke="#000"/><text x="'+n(X(x))+'" y="'+n(Y(0)+fs+4)+'" font-size="'+fs+'" text-anchor="middle" '+halo+'>'+rgz(x)+'</text>';
@@ -404,6 +415,83 @@ function c(lv,i){const t=typ(i,5),C=ctx("c"),f=C.f,e=C.e;
   return mit(fe(kopfz(C,L,B0)+`. Wann ist der Bestand am ${w} und wie groß ist er dann?`,`nach @ ${C.z==="Tag"?"Tagen":C.z} &emsp; <span class="zs">B = @ ${e}</span>`,[L.t0,E],`r wechselt bei t = ${L.t0} von ${s>0?"+ nach −":"− nach +"} → ${drei(C,L.t0,L.h)} → B(${L.t0}) = ${Z(B0)} ${s>0?"+":"−"} ${Z(L.A1)} = ${Z(E)} ${e}`,{svg:lv===0?rg(L.pc,C):""}),s>0?"max":"min");}
  const L=lin(lv,C,1),B0=rnd(1,6)*L.m*5,E=B0+L.A1-L.A2;if(E<0)return c(lv,i); /* Anfangsbestand */
  return mit(num(kopfz(C,L)+`. Am Ende ist ${B_(`B(${L.T}) = ${Z(E)} ${e}`)}. Wie groß war der Bestand am Anfang?`,B0,e,`Zunahme ${Z(L.A1)}, Abnahme ${Z(L.A2)} → B(0) + ${Z(L.A1)} − ${Z(L.A2)} = ${Z(E)} → B(0) = ${Z(B0)} ${e}`,lv<2?rg(L.pc,C):""),"anf");}
+return{a,b,c};
+})();
+
+/* ================= Level 2: Das bestimmte Integral ================= */
+const KJ=(()=>{
+const US="Untersumme",OS="Obersumme",kl=a=>a.join(" + ");
+const xf=(f,a,b,o)=>{let hi=0,lo=0;for(let i=0;i<=40;i++){const y=f(a+(b-a)*i/40);hi=Math.max(hi,y);lo=Math.min(lo,y);}const L=b-a,A=Math.min(a,0),sp=hi-lo;return rateSvg(Object.assign({w:[A-L*.12,b+L*.2,lo-sp*(lo<0?.14:.08),hi+sp*.22],ls:[L<=2?.5:1,schr(sp*1.15)],ax:["x","y"],pc:[],fn:[[f,a,b,RG.b]],W:450,H:250},o));};
+/* steigende (d = 1) und fallende (d = −1) Funktionen */
+function fkt(lv,d){const br=lv===2?.5:1,n=lv===0?3:lv===1?rnd(3,4):4,b=br*n,k=lv===2?pick([1,2]):pick(b<=3?[1,2]:[1]),c=rnd(lv===0?0:1,3),q=k===1?"x²":k+"x²";
+ if(d>0)return{f:x=>k*x*x+c,tx:q+(c?" + "+c:""),b,n,br};const s=k*b*b+c;return{f:x=>s-k*x*x,tx:`${Z(s)} − ${q}`,b,n,br};}
+const we=(F,art)=>STR(F.f,0,F.b,F.n,art).map(s=>s[2]);
+const summ=(F,art)=>{const w=we(F,art).map(Z);return F.br===1?w.map(x=>"1 · "+x).join(" + "):`${Z(F.br)} · (${kl(w)})`;};
+const SA=[["Die Untersumme ist nie größer als der Flächeninhalt.",1,"Alle Rechtecke liegen unter dem Graphen."],["Mit schmaleren Rechtecken wird die Obersumme kleiner.",1,"Es ragt weniger über den Graphen hinaus."],["Der linke Rand liefert immer die Untersumme.",0,"Das gilt nur, wenn der Graph steigt. Fällt er, liefert der linke Rand die Obersumme."],["Mit schmaleren Rechtecken entfernen sich Untersumme und Obersumme voneinander.",0,"Sie nähern sich beide demselben Wert."],["Bei einer fallenden Funktion liefert der rechte Rand die Untersumme.",1,"Am rechten Rand ist der Funktionswert am kleinsten."],["Bei einer konstanten Funktion sind Untersumme und Obersumme gleich.",1,"Dort ist die Fläche schon ein Rechteck."],["Der Flächeninhalt ist immer genau der Mittelwert von Untersumme und Obersumme.",0,"Bei gekrümmten Graphen stimmt das in der Regel nicht."],["Ist die Untersumme 12 und die Obersumme 20, kann der Flächeninhalt 21 sein.",0,"Er liegt zwischen 12 und 20."]];
+const wrap=(key,L)=>{const x=zk(key,L);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);};
+/* 2-1 Untersumme und Obersumme */
+function a(lv,i){const t=typ(i,7);
+ if(t===0||t===1){const d=pick([1,-1]),F=fkt(lv,d),art=t===0?"u":"o",N=t===0?US:OS,L=STR(F.f,0,F.b,F.n,art),rand=(d>0)===(t===0)?"linken":"rechten";
+  return mit(num(`${B_("f(x) = "+F.tx)} von 0 bis ${Z(F.b)}, Breite ${Z(F.br)}: Berechne die <b>${N}</b>.`,SUM(L),"",`Der Graph ${d>0?"steigt":"fällt"}: Höhe am ${rand} Rand ablesen. ${summ(F,art)} = ${Z(SUM(L))}`,lv===2?"":xf(F.f,0,F.b,lv===0?{re:[[L,art]]}:{})),N);}
+ if(t===2){const d=pick([1,-1]),F=fkt(lv===2?1:lv,d),w=rnd(0,lv===0?1:2);let f=F.f,b=F.b,L,ok,ex;
+  if(w===2){b=4;f=x=>1+4*x-x*x;L=STR(f,0,4,4,"l");ok="weder noch";ex="Einige Rechtecke ragen über den Graphen, andere liegen darunter.";}
+  else{L=STR(f,0,b,F.n,w?"o":"u");ok=w?OS:US;ex=w?"Alle Rechtecke ragen über den Graphen.":"Alle Rechtecke liegen unter dem Graphen.";}
+  return mit(mc("Was zeigt das Bild?",xf(f,0,b,{re:[[L,"u"]]}),ok,[US,OS,"weder noch"],ex),"bild"+w);}
+ if(t===3){const d=pick([1,-1]),F=fkt(1,d),u=pick([US,OS]),li=(d>0)===(u===US);
+  return mit(mc(lv===0?`Der Graph ${d>0?"steigt":"fällt"}. An welchem Rand liest du die Höhe für die <b>${u}</b> ab?`:`${B_("f(x) = "+F.tx)} von 0 bis ${Z(F.b)}: An welchem Rand liest du die Höhe für die <b>${u}</b> ab?`,lv===2?"":xf(F.f,0,F.b,{}),li?"am linken Rand":"am rechten Rand",["am linken Rand","am rechten Rand","in der Mitte"],`Der Graph ${d>0?"steigt":"fällt"}. Für die ${u} brauchst du in jedem Streifen den ${u===US?"kleinsten":"größten"} Funktionswert.`),"rand");}
+ if(t===4){if(lv===0){const br=pick([.5,1,2,.25]),n=rnd(2,5)*2,b=br*n;return mit(Math.random()<.5?num(`Das Intervall von 0 bis ${Z(b)} wird in ${n} gleich breite Rechtecke geteilt. Wie breit ist ein Rechteck?`,br,"",`${Z(b)} : ${n} = ${Z(br)}`):num(`Das Intervall von 0 bis ${Z(b)} wird in Rechtecke der Breite ${Z(br)} geteilt. Wie viele Rechtecke sind es?`,n,"",`${Z(b)} : ${Z(br)} = ${n}`),"br");}
+  if(lv===1){const u=rnd(5,30),o=u+rnd(6,14),m=u+rnd(2,o-u-2);return mit(mc(`Die Untersumme ist ${u}, die Obersumme ist ${o}. Welcher Flächeninhalt ist möglich?`,"",String(m),[String(u-rnd(1,4)),String(o+rnd(1,5)),String(u+o)],`Der Flächeninhalt liegt zwischen ${u} und ${o}.`),"br");}
+  const F=fkt(2,pick([1,-1])),u=SUM(STR(F.f,0,F.b,F.n,"u")),o=SUM(STR(F.f,0,F.b,F.n,"o"));return mit(num(`${B_("f(x) = "+F.tx)} von 0 bis ${Z(F.b)}, Breite ${Z(F.br)}: Um wie viel unterscheiden sich Obersumme und Untersumme?`,rund(o-u),"",`Obersumme ${Z(o)}, Untersumme ${Z(u)} → ${Z(o)} − ${Z(u)} = ${Z(rund(o-u))}. Schneller geht es mit Breite · Unterschied der Randwerte.`),"br");}
+ if(t===5)return wrap("sa2",SA);
+ const C=ctx("a2"),n=lv===0?3:4,br=lv===2?2:1,auf=Math.random()<.5;let v=[rnd(1,3)];for(let k=0;k<n;k++)v.push(v[k]+rnd(1,3));if(!auf)v.reverse();v=v.map(x=>x*C.f);
+ const u=Math.random()<.5,W=v.slice(0,-1).map((x,k)=>u?Math.min(x,v[k+1]):Math.max(x,v[k+1])),A=br*W.reduce((p,q)=>p+q,0);
+ const tab=`<table style="border-collapse:collapse;margin:0 auto;background:#fff;color:#000;font-size:1rem">${[[AX(C)[0],v.map((_,k)=>k*br)],[AX(C)[1],v]].map(r=>`<tr><th style="border:1.5px solid #000;padding:5px 9px;background:#f2f2f2">${r[0]}</th>${r[1].map(x=>`<td style="border:1.5px solid #000;padding:5px 9px;text-align:center">${x}</td>`).join("")}</tr>`).join("")}</table>`;
+ return mit(num(`${C.n}: Die Rate wurde gemessen. Dazwischen ${auf?"steigt":"fällt"} sie immer. Wie viele ${C.e} kommen <b>${u?"mindestens":"höchstens"}</b> dazu?`,A,C.e,`${u?"Mindestens heißt Untersumme":"Höchstens heißt Obersumme"}: ${ZT(C,br)} · (${kl(W)}) ${RE(C)} = ${Z(A)} ${C.e}`,tab),"mess");}
+/* 2-2 Integral aufschreiben und deuten */
+const SB=[["Die Grenzen eines Integrals sind Stellen auf der x-Achse.",1,"Sie sagen, von wo bis wo die Fläche reicht."],["Das bestimmte Integral einer Änderungsrate ist der neue Bestand.",0,"Es ist die Gesamtänderung. Der Anfangsbestand kommt noch dazu."],["Untersumme und Obersumme nähern sich dem bestimmten Integral.",1,"So ist das Integral festgelegt."],["Ein Integral kann negativ sein, wenn die Änderungsrate negativ ist.",1,"Dann nimmt der Bestand ab."],["Bei r in l/min und t in min ist die Einheit der Gesamtänderung l/min.",0,"min · l/min = l"],["Ist die Gesamtänderung 0, ist auch der Bestand 0.",0,"Der Bestand ist dann nur genauso groß wie am Anfang."],["dx steht für die Breite der sehr schmalen Rechtecke.",1,"f(x) ist die Höhe, dx die Breite."]];
+function b(lv,i){const t=typ(i,7);
+ if(t===0){const F=fkt(1,pick([1,-1])),A=lv===0?0:rnd(1,2),B=lv===0?rnd(1,2):F.b,g=(p,q)=>INT(Z(p),Z(q),"("+F.tx+")"),fa=lv===2?"Welches Integral gehört zur gefärbten Fläche?":"Welches Integral passt zum Bild?";
+  const opt=[g(A?0:1,B+(A?0:1)),g(F.f(A),F.f(B)),g(A,B+1),g(A+1,B+2)];
+  return mit(mc(`${B_("f(x) = "+F.tx)}. ${fa}`,xf(F.f,0,F.b,{flf:[[F.f,A,B]]}),g(A,B),opt,`Die Fläche reicht auf der x-Achse von ${A} bis ${Z(B)}. Die Funktionswerte ${Z(F.f(A))} und ${Z(F.f(B))} sind keine Grenzen.`),"bild");}
+ if(t===1){const C=ctx("b2"),e=C.z==="Tag"?"Tag":C.z,p=rnd(2,6),d=rnd(3,8),w=lv===0?0:lv===1?rnd(0,1):rnd(1,2);
+  const [q,A,B]=w===0?[`in den ersten ${NZ(C,p)}`,0,p]:w===1?[C.z==="Tag"?`zwischen Tag ${p} und Tag ${p+d}`:`zwischen t = ${p} und t = ${p+d}`,p,p+d]:[`ab t = ${p} noch ${ZT(C,d)} lang`,p,p+d];
+  return mit(fe(`${C.n}: Gib die Grenzen des Integrals an. Gesucht ist, was ${q} dazukommt.`,`untere Grenze: @k &emsp; obere Grenze: @k`,[A,B],`${INT(A,B,"r(t)","t")} &ensp; ${w===2?`Die obere Grenze ist ${p} + ${d} = ${p+d}`:""}`),"gr"+w);}
+ if(t===2){const m=rnd(1,3),A=lv===0?0:rnd(0,2);
+  if(lv===0){if(Math.random()<.5){const c=rnd(2,8),p=rnd(0,2),q=p+rnd(2,6);return mit(num(`Berechne ohne CAS: ${INT(p,q,c)}`,c*(q-p),"",`Rechteck: ${q-p} · ${c} = ${c*(q-p)}`,xf(()=>c,p,q,{flf:[[()=>c,p,q]],w:[-q*.1,q*1.2,-c*.15,c*1.4]})),"oR");}
+   const b=rnd(1,3)*2,M=rnd(1,4);return mit(num(`Berechne ohne CAS: ${INT(0,b,(M>1?M:"")+"x")}`,M*b*b/2,"",`Dreieck: ${HB} · ${b} · ${M*b} = ${M*b*b/2}`,xf(x=>M*x,0,b,{flf:[[x=>M*x,0,b]]})),"oD");}
+  if(lv===1){const n=rnd(1,5),B=A+rnd(1,3)*2,u=m*A+n,v=m*B+n;return mit(num(`Berechne ohne CAS: ${INT(A,B,`(${m>1?m:""}x + ${n})`)}`,(u+v)*(B-A)/2,"",`Trapez: ${HB} · (${u} + ${v}) · ${B-A} = ${Z((u+v)*(B-A)/2)}`),"oT");}
+  const mm=pick([2,4]),t0=rnd(2,5),d=rnd(1,4),A1=mm*t0*t0/2,A2=mm*d*d/2;return mit(num(`Änderungsrate ${R_(`r(t) = ${mm*t0} − ${mm}t`)}. Berechne ohne CAS: ${INT(0,t0+d,`(${mm*t0} − ${mm}t)`,"t")}`,A1-A2,"",`Nullstelle t = ${t0} → Zunahme ${HB} · ${t0} · ${mm*t0} = ${A1} → r(${t0+d}) = ${Z(-mm*d)}, Abnahme ${HB} · ${d} · ${mm*d} = ${A2} → ${A1} − ${A2} = ${Z(A1-A2)}`),"oV");}
+ if(t===3){const C=ctx("b3"),T=rnd(3,12),k=rnd(2,20)*C.f,neg=lv>0&&Math.random()<.5,A=lv===2?rnd(1,4):0;
+  const zeit=A?`Zwischen t = ${A} und t = ${A+T}`:`In ${NZ(C,T)}`,ok=`${zeit} ${neg?"gehen insgesamt":"kommen insgesamt"} ${k} ${C.e} ${neg?"weg":"dazu"}.`;
+  return mit(mc(`${C.n}: ${INT(A,A+T,"r(t)","t")} = ${Z(neg?-k:k)}. Was bedeutet das?`,"",ok,[`Nach ${NZ(C,A+T)} sind genau ${k} ${C.e} ${C.s}.`,`Bei t = ${A+T} ist die Änderungsrate ${Z(neg?-k:k)} ${RE(C)}.`,`${zeit} ${neg?"kommen insgesamt":"gehen insgesamt"} ${k} ${C.e} ${neg?"dazu":"weg"}.`],"Das Integral der Änderungsrate ist die Gesamtänderung des Bestands."),"deut");}
+ if(t===4){const L=[["das Integralzeichen ∫","Rechtecke zusammenzählen"],["die untere Grenze","Stelle, an der die Fläche beginnt"],["die obere Grenze","Stelle, an der die Fläche endet"],["f(x)","Höhe der Rechtecke"],["dx","Breite der sehr schmalen Rechtecke"]],x=zk("zei",L);
+  return mit(mc(`${INT("a","b","f(x)")} &ensp; Wofür steht <b>${x[0]}</b>?`,"",x[1],shuffle(L.map(y=>y[1])),"Höhe mal Breite aller Rechtecke, von a bis b zusammengezählt."),x[0]);}
+ if(t===5)return wrap("sb2",SB);
+ const bb=rnd(2,lv===0?8:9); /* Grenze gesucht */
+ if(lv===0){const c=rnd(2,9);return mit(num(`Für welche obere Grenze b gilt ${INT(0,"b",c)} = ${c*bb}?`,bb,"",`Rechteck: b · ${c} = ${c*bb} → b = ${bb}`),"b");}
+ if(lv===1){const m=pick([2,4,6]);return mit(num(`Für welches b &gt; 0 gilt ${INT(0,"b",m+"x")} = ${m*bb*bb/2}?`,bb,"",`Dreieck: ${HB} · b · ${m}b = ${m/2>1?m/2:""}b² = ${m*bb*bb/2} → b² = ${bb*bb} → b = ${bb}`),"b");}
+ const n=rnd(1,4)*2;return mit(num(`Für welches b &gt; 0 gilt ${INT(0,"b",`(2x + ${n})`)} = ${bb*bb+n*bb}?`,bb,"",`Trapez: ${HB} · (${n} + 2b + ${n}) · b = b² + ${n}b → b² + ${n}b = ${bb*bb+n*bb} → p-q-Formel: b = ${bb} (die negative Lösung entfällt)`),"b");}
+const e1=q=>rund(q)===1?"":Z(rund(q));
+/* 2-3 Mit dem CAS im Sachzusammenhang: Quadratische Raten mit glatten Ergebnissen */
+function rate(lv,C,art){const g=C.f/10,k=art??rnd(0,2),T=pick(lv===0?[3,6]:[6,9,12]);let f,tx,A;
+ if(k===0){const q=g*(T===3?4:T===6?pick([1,2]):T===9?pick([1,2]):.5),p=rund(q*T*T);f=t=>p-q*t*t;tx=`${Z(p)} − ${e1(q)}t²`;A=rund(p*T-q*T**3/3);}
+ else if(k===1){const q=g*(T===3?8:T===6?pick([2,4]):T===9?2:1),m=rund(q*T);f=t=>m*t-q*t*t;tx=`${Z(m)}t − ${e1(q)}t²`;A=rund(q*T**3/6);}
+ else{const q=g*(T===3?6:T===6?pick([1,3]):T===9?1:.5),c=g*rnd(1,4)*10;f=t=>q*t*t+c;tx=`${e1(q)}t² + ${Z(rund(c))}`;A=rund(q*T**3/3+c*T);}
+ return{f,tx,A,T};}
+const kopf=(C,R,B0)=>`${C.n}: ${R_("r(t) = "+R.tx)} (t in ${C.z==="Tag"?"Tagen":C.z}, r in ${RE(C)}), 0 ≤ t ≤ ${R.T}${B0!=null?`, ${B_(`B(0) = ${Z(B0)} ${C.e}`)}`:""}`;
+const rb=(C,R)=>xf(R.f,0,R.T,{ax:AX(C),ls:[R.T>9?2:1,schr(Math.max(...[...Array(41).keys()].map(i=>R.f(R.T*i/40)))*1.2)],flf:[[R.f,0,R.T]],fn:[[R.f,0,R.T,RG.r]]});
+const ig=R=>INT(0,R.T,"("+R.tx+")","t");
+function c(lv,i){const t=typ(i,5),C=ctx("c2"),R=rate(lv,C),B0=rnd(2,12)*C.f*2,e=C.e;
+ if(t===0)return mit(num(kopf(C,R)+`. Wie viele ${e} kommen insgesamt dazu?`,R.A,e,`${ig(R)} = ${Z(R.A)} (CAS) → ${Z(R.A)} ${e}`,lv<2?rb(C,R):""),"ges");
+ if(t===1)return mit(num(kopf(C,R,B0)+`. Wie groß ist der Bestand nach ${NZ(C,R.T)}?`,rund(B0+R.A),e,`${ig(R)} = ${Z(R.A)} (CAS) → B(${R.T}) = ${Z(B0)} ${e} + ${Z(R.A)} ${e} = ${Z(rund(B0+R.A))} ${e}`,lv===0?rb(C,R):""),"neu");
+ if(t===2){const E=rund(B0+R.A);return mit(num(kopf(C,R)+`. Am Ende ist ${B_(`B(${R.T}) = ${Z(E)} ${e}`)}. Wie groß war der Bestand am Anfang?`,B0,e,`${ig(R)} = ${Z(R.A)} (CAS) → B(0) = ${Z(E)} ${e} − ${Z(R.A)} ${e} = ${Z(B0)} ${e}`),"anf");}
+ if(t===3){const w=rnd(0,1),I=ig(R);
+  if(w===0)return mit(mc(kopf(C,R,B0)+". Welche Rechnung ergibt den Bestand am Ende?","",`${Z(B0)} + ${I}`,[I,`${Z(B0)} · ${I}`,`${Z(B0)} − ${I}`],"Bestand am Ende = Anfangsbestand + Gesamtänderung"),"re");
+  return mit(mc(`${C.n}: r in ${RE(C)}, t in ${C.z==="Tag"?"Tagen":C.z}. Das CAS liefert ${I} = ${Z(R.A)}. Wie lautet das Ergebnis?`,"",`${Z(R.A)} ${e}`,[`${Z(R.A)} ${RE(C)}`,`${Z(R.A)} ${C.z==="Tag"?"Tage":C.z}`,`${Z(R.A)} ${e} · ${C.z}`],`Einheiten-Check: ${C.z} · ${fr(e,C.z)} = ${e}`),"ein");}
+ if(lv===0){const T=pick([3,6]),q=pick([.2,.4,1]),A=rund(q*T**3/3);return mit(num(`Ein E-Bike fährt an: ${R_(`v(t) = ${e1(q)}t²`)} (t in s, v in m/s), 0 ≤ t ≤ ${T===6&&q===1?3:T}. Wie weit fährt es in dieser Zeit?`,T===6&&q===1?9:A,"m",`Die Geschwindigkeit ist die Änderungsrate des Weges. ${INT(0,T===6&&q===1?3:T,e1(q)+"t²","t")} = ${Z(T===6&&q===1?9:A)} (CAS)`),"weg");}
+ /* größter Bestand: r wechselt von + nach − */
+ const t0=pick([2,3,4]),q=C.f*.3*(lv===2?pick([1,2]):1),p=rund(q*t0*t0),T=t0+rnd(1,2),A=rund(p*t0-q*t0**3/3),X={tx:`${Z(p)} − ${e1(q)}t²`,T};
+ return mit(fe(kopf(C,X,B0)+". Wann ist der Bestand am größten und wie groß ist er dann?",`nach @ ${C.z==="Tag"?"Tagen":C.z} &emsp; <span class="zs">B = @ ${e}</span>`,[t0,rund(B0+A)],`r(t) = 0 → t = ${t0}, dort wechselt r von + nach − → ${INT(0,t0,"("+X.tx+")","t")} = ${Z(A)} (CAS) → B(${t0}) = ${Z(B0)} ${e} + ${Z(A)} ${e} = ${Z(rund(B0+A))} ${e}`),"max");}
 return{a,b,c};
 })();
 
