@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ek{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}.ekb{border-left:2.5px solid currentColor;border-right:2.5px solid currentColor;padding:.25em .4em;position:relative;display:inline-flex;align-items:center}.ekb::before,.ekb::after{content:"";position:absolute;top:0;bottom:0;width:7px;border-top:2.5px solid currentColor;border-bottom:2.5px solid currentColor}.ekb::before{left:0}.ekb::after{right:0}
+.ekg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.7em;line-height:1.05;margin-left:.3em}.ek,.ekb,.ekg{display:inline-flex!important}.ekg{flex-direction:column!important}.ekg>span{display:block!important}.opts:has(.ek){grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.int,.ek{position:relative;top:-.07em}
+</style>
 <title>Trainer Integralrechnung – gA</title><meta name="claude:search" content="Trainer Oberstufe gA: Integralrechnung als Levelspiel, Level 1 Von der Änderung zum Bestand.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -232,7 +235,7 @@ const codeHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;retu
 const LEVELS=[{nr:1,name:"Von der Änderung zum Bestand",spiele:[{id:"1a",nr:"1-1",name:"Rate ablesen und deuten",gen:(l,i)=>KI.a(l,i)},{id:"1b",nr:"1-2",name:"Gesamtänderung berechnen",gen:(l,i)=>KI.b(l,i)},{id:"1c",nr:"1-3",name:"Zunahme, Abnahme, neuer Bestand",gen:(l,i)=>KI.c(l,i),runde:5}]},
 {nr:2,name:"Das bestimmte Integral",spiele:[{id:"2a",nr:"2-1",name:"Untersumme und Obersumme",gen:(l,i)=>KJ.a(l,i)},{id:"2b",nr:"2-2",name:"Integral aufschreiben und deuten",gen:(l,i)=>KJ.b(l,i)},{id:"2c",nr:"2-3",name:"Mit dem CAS im Sachzusammenhang",gen:(l,i)=>KJ.c(l,i),runde:5}]},
 {nr:3,name:"Stammfunktionen",spiele:[{id:"3a",nr:"3-1",name:"Stammfunktion erkennen und prüfen",gen:(l,i)=>KK.a(l,i)},{id:"3b",nr:"3-2",name:"Stammfunktion bestimmen",gen:(l,i)=>KK.b(l,i)},{id:"3c",nr:"3-3",name:"c bestimmen, auch im Sachzusammenhang",gen:(l,i)=>KK.c(l,i),runde:5}]},
-{nr:4,name:"Der Hauptsatz",info:"kommt bald"},
+{nr:4,name:"Der Hauptsatz",spiele:[{id:"4a",nr:"4-1",name:"Hauptsatz verstehen",gen:(l,i)=>KM.a(l,i)},{id:"4b",nr:"4-2",name:"Integrale ohne CAS berechnen",gen:(l,i)=>KM.b(l,i)},{id:"4c",nr:"4-3",name:"Endbestand im Sachzusammenhang",gen:(l,i)=>KM.c(l,i),runde:5}]},
 {nr:5,name:"Verkettungen mit linearer innerer Funktion",info:"kommt bald"},
 {nr:6,name:"Flächen zwischen Graph und x-Achse",info:"kommt bald"},
 {nr:7,name:"Flächen zwischen zwei Graphen",info:"kommt bald"},
@@ -611,7 +614,88 @@ function c(lv,i){const t=typ(i,5);
  const v=tx(f,D);
  if(lv===2)return mit(num(W[0]+" ist mit "+R_("v(t) = "+v)+" unterwegs (t in s, v in m/s). Nach "+T+" s zeigt die Messung "+B_("s("+T+") = "+Z(rund(w+s0))+" m")+". Bei welchem Weg begann sie?",s0,"m","s(t) = "+tx(S_,{...D,pc:1})+" → "+Z(w)+" + c = "+Z(rund(w+s0))+" → c = s(0) = "+s0+" → "+s0+" m"),"weg");
  return mit(num(W[0]+" ist mit "+R_("v(t) = "+v)+" unterwegs (t in s, v in m/s). Am Anfang ist "+B_("s(0) = "+s0+" m")+". Wie groß ist der Weg s nach "+T+" s?",rund(w+s0),"m","s(t) = "+tx(S_,{...D,c:s0})+" → s("+T+") = "+Z(rund(w+s0))+" → "+Z(rund(w+s0))+" m"),"weg");}
-return{a,b,c,pr,fk,ev,integ};
+return{a,b,c,pr,fk,ev,integ,abl,tx,q,qp,qm,qv,nz,poly,T_,ra,sort};
+})();
+
+/* ================= Level 4: Der Hauptsatz ================= */
+/* eckige Klammer mit Grenzen: Term, untere, obere Grenze */
+const EK=(F,a,b)=>'<span class="ek"><span class="ekb"><span>'+F+'</span></span><span class="ekg"><span>'+b+'</span><span>'+a+'</span></span></span>';
+const KM=(()=>{
+const {fk,ev,integ,tx,q,qp,qm,qv,nz,poly,T_,ra,sort}=KK,TK="#00838F",XY=["x","y"];
+const xf=(f,a,b,o)=>{let hi=0,lo=0;for(let i=0;i<=40;i++){const y=f(a+(b-a)*i/40);hi=Math.max(hi,y);lo=Math.min(lo,y);}const L=b-a,A=Math.min(a,0),sp=hi-lo;return rateSvg(Object.assign({w:[A-L*.12,b+L*.2,lo-sp*(lo<0?.14:.08),hi+sp*.22],ls:[L<=2?.5:1,schr(sp*1.15)],ax:["x","y"],pc:[],fn:[[f,a,b,RG.b]],W:450,H:250},o));};
+/* exakter Funktionswert als Bruch (nur ganze Exponenten) */
+const qh=(x,n)=>n<0?q(1,x**-n):q(x**n),evq=(F,x)=>F.T.reduce((s,[c,e])=>qp(s,qm(c,qh(x,e[0]))),[0,1]),neg=a=>[-a[0],a[1]];
+const QF=a=>a[1]===1?Z(a[0]):(a[0]<0?"−":"")+fr(Math.abs(a[0]),a[1]),QK=a=>a[0]<0?"("+QF(a)+")":QF(a),HF=lv=>lv===0?"":"Brüche mit Schrägstrich eingeben, z. B. 2/3. Eine Dezimalzahl zählt auch.";
+const erg=(frage,w,ex,o)=>fe(frage,"Ergebnis: @",[w[1]===1?w[0]:w[0]+"/"+w[1]],ex,Object.assign({tol:w[1]===1?1e-9:.0051,h:w[1]===1?"":HF(1)},o||{}));
+const kla=(f,h)=>f.T.filter(t=>t[0][0]).length+(f.E?1:0)>1?"("+h+")":h, I=(f,a,b)=>INT(Z(a),Z(b),kla(f,tx(f)));
+const weg=(F,a,b)=>{const A=evq(F,a),B=evq(F,b);return EK(tx(F),Z(a),Z(b))+" = "+QF(B)+" − "+QK(A)+" = "+QF(qp(B,neg(A)));};
+/* Funktion mit Grenzen: glatte Werte je nach Stufe */
+function auf(lv,a0,a1){let f,F,a,b,w,n=0;do{f=poly(lv);F=integ(f);a=rnd(a0,a1);b=a+rnd(1,lv===0?2:3);w=qp(evq(F,b),neg(evq(F,a)));n++;}while(n<4000&&(w[1]>(lv===2?6:1)||Math.abs(w[0]/w[1])>(lv===0?40:99)||evq(F,a)[1]>6||evq(F,b)[1]>6||f.T.every(t=>!t[1][0])));return{f,F,a,b,w};}
+/* ----- 4-1 Hauptsatz verstehen ----- */
+const SH=[["Das bestimmte Integral ist F(b) − F(a), wenn F eine Stammfunktion von f ist.",1,"Das ist der Hauptsatz."],["Das bestimmte Integral ist F(a) − F(b).",0,"Umgekehrt: obere Grenze minus untere Grenze."],["Mit F(x) + 3 statt F(x) kommt ein anderes Integral heraus.",0,"Die 3 hebt sich beim Subtrahieren auf."],["Ist a = 0, dann ist F(a) immer 0.",0,"Bei F(x) = e<sup>x</sup> ist F(0) = 1."],["Beide Grenzen werden in die Stammfunktion eingesetzt.",1,"In F, nicht in f."],["Das Integral einer Änderungsrate ist Bestand am Ende minus Bestand am Anfang.",1,"Das ist die Gesamtänderung."],["Um die Gesamtänderung zu kennen, muss man jeden Zwischenstand kennen.",0,"Anfang und Ende genügen."],["Sind beide Grenzen gleich, dann ist das Integral 0.",1,"F(a) − F(a) = 0"],["Ist F(b) kleiner als F(a), dann ist das Integral negativ.",1,"F(b) − F(a) ist dann kleiner als 0."],["Das Integral von a bis b ist f(b) − f(a).",0,"Die Grenzen gehören in F, nicht in f."]];
+const bildF=(F,w)=>rateSvg({w,ls:[1,1],ax:XY,pc:[],fn:[[F,w[0]+.2,w[1]-.4,TK]],W:430,H:330});
+const a_neu=lv=>a(lv,4-TYP_START+6);
+function a(lv,i){const t=typ(i,6);
+ if(t===0){let s,d,k,a,b,ya,yb,F;do{s=rnd(-2,5);d=rnd(-3,5);k=lv===0?1:pick([1,-1]);a=rnd(lv===2?-2:0,2);b=a+rnd(2,4);F=x=>k*.5*(x-s)**2+d;ya=F(a);yb=F(b);}while((a-s)%2||(b-s)%2||b>5||Math.abs(ya-2)>5||Math.abs(yb-2)>5||ya===yb||(lv===0&&(yb<ya||ya<0)));
+  return mit(num("Das ist der Graph einer Stammfunktion "+T_("F")+" von "+B_("f")+". Lies ab und berechne "+INT(Z(a),Z(b),"f(x)")+".",yb-ya,"","F("+Z(b)+") − F("+Z(a)+") = "+Z(yb)+" − "+ZK(ya)+" = "+Z(yb-ya),bildF(F,[-2.7,6.2,-4,8.4])),"gr");}
+ if(t===1){const C=ctx("m1"),x=rnd(0,4),y=x+rnd(2,6),e=C.e,D=rnd(2,14)*C.f*(lv===2?-1:lv===1?pick([1,-1]):1),A=(rnd(2,9)+(D<0?14:0))*C.f*2,E=A+D,ZE=n=>n+" "+(C.z==="Tag"?(n===1?"Tag":"Tagen"):C.z);
+  const In=INT(x,y,"r(t)","t");
+  if(lv===0)return mit(num(C.n+": Nach "+ZE(x)+" sind es "+B_(Z(A)+" "+e)+", nach "+ZE(y)+" sind es "+B_(Z(E)+" "+e)+". Wie groß ist "+In+"?",D,"","B("+y+") − B("+x+") = "+Z(E)+" − "+Z(A)+" = "+Z(D)),"st");
+  if(lv===1)return mit(num(C.n+": Es ist "+B_("B("+x+") = "+Z(A)+" "+e)+" und "+In+" = "+Z(D)+". Wie groß ist B("+y+")?",E,e,"B("+y+") = "+Z(A)+" "+e+(D<0?" − ":" + ")+Z(Math.abs(D))+" "+e+" = "+Z(E)+" "+e),"st");
+  return mit(num(C.n+": Es ist "+B_("B("+y+") = "+Z(E)+" "+e)+" und "+In+" = "+Z(D)+". Wie groß war B("+x+")?",A,e,"B("+x+") = B("+y+") − Integral = "+Z(E)+" "+e+" − ("+Z(D)+" "+e+") = "+Z(A)+" "+e),"st");}
+ if(t===2){const a=rnd(lv===2?-4:0,3),b=a+rnd(1,5),A=rnd(lv===0?0:-9,9),J=lv===0?rnd(1,12):nz(-12,15),E=A+J,In=INT(Z(a),Z(b),"f(x)"),k="F ist eine Stammfunktion von f. ";
+  if(lv===0)return mit(num(k+"Es gilt F("+a+") = "+Z(A)+" und F("+b+") = "+Z(E)+". Berechne "+In+".",J,"","F("+b+") − F("+a+") = "+Z(E)+" − "+Z(A)+" = "+Z(J)),"F");
+  if(lv===1)return mit(num(k+"Es gilt F("+a+") = "+Z(A)+" und "+In+" = "+Z(J)+". Berechne F("+b+").",E,"","F("+b+") = F("+a+") + Integral = "+Z(A)+(J<0?" − ":" + ")+Math.abs(J)+" = "+Z(E)),"F");
+  return mit(num(k+"Es gilt F("+Z(b)+") = "+Z(E)+" und "+In+" = "+Z(J)+". Berechne F("+Z(a)+").",A,"","F("+Z(a)+") = F("+Z(b)+") − Integral = "+Z(E)+" − "+ZK(J)+" = "+Z(A)),"F");}
+ if(t===3){const x=zk("sh4",SH);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);}
+ if(t===4){const f=poly(lv),F=integ(f),a=rnd(lv===2?-3:0,2),b=a+rnd(1,4),ok=EK(tx(F),Z(a),Z(b)),roh={T:f.T.map(([k,e])=>[k,qp(e,[1,1])]),E:0},ab=KK.abl(f),dv=(G,u,v)=>ev(G,v)-ev(G,u),L=[[f,a,b],[F,b,a],[roh,a,b],[ab,a,b]].filter(([G,u,v])=>Math.abs(dv(G,u,v)-dv(F,a,b))>1e-9).map(([G,u,v])=>EK(tx(G),Z(u),Z(v))).filter(x=>x!==ok);if(L.length<2)return a_neu(lv);
+  return mit(mc("Welcher Ausdruck gehört zu "+I(f,a,b)+"?","",ok,L.slice(0,3),"In der Klammer steht eine Stammfunktion, die obere Grenze steht oben."),"kl");}
+ const d=nz(-9,9),J=nz(lv===0?1:-20,30),pm=(d<0?" − ":" + ")+Math.abs(d),a=rnd(0,3),b=a+rnd(1,5),In=INT(a,b,"f(x)");
+ if(lv===0)return mit(num("Mit der Stammfunktion F erhält man "+In+" = "+Z(J)+". Welcher Wert ergibt sich mit G(x) = F(x)"+pm+"?",J,"","Die Zahl "+Math.abs(d)+" hebt sich beim Subtrahieren auf."),"c");
+ const A=rnd(-9,9);
+ if(lv===1)return mit(num("Es gilt G(x) = F(x)"+pm+", F("+a+") = "+Z(A)+" und F("+b+") = "+Z(A+J)+". Wie groß ist G("+b+") − G("+a+")?",J,"","c hebt sich auf: G("+b+") − G("+a+") = F("+b+") − F("+a+") = "+Z(A+J)+" − "+ZK(A)+" = "+Z(J)),"c");
+ return mit(num("F und G(x) = F(x)"+pm+" sind Stammfunktionen von f. Es gilt F("+a+") = "+Z(A)+" und G("+b+") = "+Z(A+J+d)+". Berechne "+In+".",J,"","F("+b+") = "+Z(A+J+d)+(d<0?" + ":" − ")+Math.abs(d)+" = "+Z(A+J)+" → "+Z(A+J)+" − "+ZK(A)+" = "+Z(J)),"c");}
+/* ----- 4-2 Integrale ohne CAS ----- */
+const EH=n=>"e<sup>"+n+"</sup>",BR=t=>"Berechne ohne CAS: "+t;
+function b(lv,i){const t=typ(i,7);
+ if(t===0){const g=auf(lv,0,lv===0?1:2);return mit(erg(BR(I(g.f,g.a,g.b)),g.w,weg(g.F,g.a,g.b)),"po");}
+ if(t===1){const g=auf(lv,-3,-1);return mit(erg(BR(I(g.f,g.a,g.b)),g.w,weg(g.F,g.a,g.b)+". Achte auf die Klammer um F("+Z(g.a)+")."),"ne");}
+ if(t===2){let n,k,a,b,F,w,f;do{n=lv===0?2:rnd(2,3);a=rnd(1,lv===0?1:2);b=a+rnd(1,lv===2?3:2);k=(n-1)*(lv===0?rnd(1,6)*b:nz(-9,9));f=fk([[k,-n]]);F=integ(f);w=qp(evq(F,b),neg(evq(F,a)));}while(w[1]>(lv===2?9:lv===1?4:1)||Math.abs(k)>40);
+  return mit(erg(BR(INT(a,b,(k<0?"−":"")+fr(Math.abs(k),"x<sup>"+n+"</sup>"))),w,"Umschreiben: "+tx(f)+" → "+weg(F,a,b)),"br");}
+ if(t===3){const [a,b]=pick(lv===0?[[0,1],[0,4],[1,4]]:[[0,4],[1,4],[0,9],[1,9],[4,9]]),A=Math.sqrt(a),B=Math.sqrt(b);
+  if(lv===2&&Math.random()<.5){const k=nz(-5,6);return mit(num(BR(INT(a||1,b,(k<0?"−":"")+fr(Math.abs(k),"√x"))),2*k*(B-(A||1)),"","Umschreiben: "+tx(fk([[k,[-1,2]]]))+" → "+EK(tx(fk([[2*k,[1,2]]])),a||1,b)+" = "+Z(2*k*B)+" − "+ZK(2*k*(A||1))+" = "+Z(2*k*(B-(A||1)))),"wu");}
+  const k=(lv===0?rnd(1,3):nz(-4,4))*3,m=lv===2?nz(-4,4):0,w=2*k/3*(B**3-A**3)+m*(b-a),F=fk([[2*k/3,[3,2]],...(m?[[m,1]]:[])]);
+  return mit(num(BR(INT(a,b,m?"("+Z(k)+" · √x "+(m<0?"− ":"+ ")+Math.abs(m)+")":Z(k)+" · √x")),w,"",EK(tx(F),a,b)+" = "+Z(2*k/3*B**3+m*b)+" − "+ZK(2*k/3*A**3+m*a)+" = "+Z(w)+" &ensp;(x"+'<sup class="bx">'+fr(3,2)+"</sup> = (√x)³)"),"wu");}
+ if(t===4){const b=rnd(1,lv===0?5:4),eb=b===1?"e":EH(b);
+  if(lv===0){const k=rnd(1,6),kk=k===1?"":k;return mit(mc("Welches ist das genaue Ergebnis von "+INT(0,b,kk+EH("x"))+"?","",kk+eb+" − "+k,[kk+eb,kk+eb+" + "+k,k===1?eb+" − e":k+eb+" − 1"],EK(kk+EH("x"),0,b)+" = "+kk+eb+" − "+(k===1?"":k+" · ")+EH(0)+", und "+EH(0)+" = 1"),"e");}
+  const k=nz(-6,6),m=nz(-5,5),n=lv===1?0:1,c=n?2*m:m,r=n?m*b*b:m*b,f=fk([[c,n]],k),F=integ(f);
+  return mit(Object.assign(fe("Berechne genau, also mit e: "+INT(0,b,"("+tx(f)+")"),"@ · "+eb+" + @",[k,r-k],EK(tx(F),0,b)+" = "+tx(fk([[r,0]],k)).replace("e<sup>x</sup>",eb)+" − "+ZK(k)+" &ensp;("+EH(0)+" = 1)",{h:"Negative Zahlen mit Minus eingeben."}),{loes:"<b>"+Z(k)+" · "+eb+(r-k<0?" − ":" + ")+Math.abs(r-k)+"</b>",pw:[k,r-k]}),"e");}
+ if(t===5){
+  if(lv===0){const s=nz(-4,4)*2,b=3,f=fk([[1,2],[s,1]]),F=integ(f),w=evq(F,b);return mit(num(BR(INT(0,b,"x · (x "+(s<0?"− ":"+ ")+Math.abs(s)+")")),qv(w),"","Ausmultiplizieren: "+tx(f)+" → "+EK(tx(F),0,b)+" = "+QF(w)),"au");}
+  if(lv===1){const n=rnd(1,3),b=rnd(2,n===3?3:5),k=rnd(1,3)*(n+1),c=k/(n+1),v=c*b**(n+1);return mit(num("Wie groß ist die obere Grenze b? &ensp;"+INT(0,"b",tx(fk([[k,n]])))+" = "+v+" &ensp;(b > 0)",b,"",(c===1?"":c)+"b<sup>"+(n+1)+"</sup> = "+v+" → b = "+b),"ob");}
+  let b,m,v;do{b=rnd(2,7);m=nz(-6,6);v=b*b+m*b;}while(v<=0);return mit(num("Wie groß ist die obere Grenze b? &ensp;"+INT(0,"b","(2x "+(m<0?"− ":"+ ")+Math.abs(m)+")")+" = "+v+" &ensp;(b > 0)",b,"","b² "+(m<0?"− ":"+ ")+(Math.abs(m)===1?"":Math.abs(m))+"b = "+v+" → p-q-Formel: b₁ = "+b+", b₂ = "+Z(-m-b)+" (entfällt)"),"ob");}
+ /* Fehler finden */
+ const O=["F(a) wurde vergessen.","Die Klammer um F(a) fehlt.","Die Grenzen wurden in f eingesetzt.","Alles ist richtig."],w=rnd(0,3);
+ if(w===0){const k=rnd(2,7),b=rnd(1,4),kk=k+EH("x");return mit(mc("🦊 rechnet: "+INT(0,b,kk)+" = "+EK(kk,0,b)+" = "+k+(b===1?"e":EH(b))+". Was ist passiert?","",O[0],O.slice(1),"F(0) = "+k+" · "+EH(0)+" = "+k+", richtig ist "+k+(b===1?"e":EH(b))+" − "+k+"."),"f");}
+ let a_,b_,c,d,f,F,A,B;do{a_=rnd(w===1?-3:0,w===1?-1:2);b_=a_+rnd(1,3);c=nz(-3,3);d=lv===0?rnd(1,6):nz(-7,7);f=fk([[2*c,1],[d,0]]);F=integ(f);A=qv(evq(F,a_));B=qv(evq(F,b_));}while(c<0&&lv===0||d*a_===0||ev(f,b_)-ev(f,a_)===B-A||(w!==2&&a_===0));
+ const T1=x=>c*x*x,T2=x=>d*x,ps=x=>(x<0?" − ":" + ")+Math.abs(x),kz=EK(tx(F),Z(a_),Z(b_)),kopf="🦊 rechnet: "+I(f,a_,b_)+" = ",ri=Z(T1(b_))+ps(T2(b_))+" − ("+Z(T1(a_))+ps(T2(a_))+") = "+Z(B-A);
+ if(w===1){const fa=T1(b_)+T2(b_)-T1(a_)+T2(a_);return mit(mc(kopf+kz+" = "+Z(T1(b_))+ps(T2(b_))+" − "+ZK(T1(a_))+ps(T2(a_))+" = "+Z(fa)+". Was ist passiert?","",O[1],[O[0],O[2],O[3]],"Richtig: "+ri),"f");}
+ if(w===2){const u=ev(f,b_),v=ev(f,a_);return mit(mc(kopf+Z(u)+" − "+ZK(v)+" = "+Z(u-v)+". Was ist passiert?","",O[2],[O[0],O[1],O[3]],"Richtig: "+kz+" = "+ri),"f");}
+ return mit(mc(kopf+kz+" = "+ri+". Was ist passiert?","",O[3],O.slice(0,3),"Klammern und Grenzen stimmen."),"f");}
+/* ----- 4-3 Endbestand im Sachzusammenhang ----- */
+const TG=C=>C.z==="Tag"?"Tagen":C.z,kf=(C,r)=>C.n+": "+R_("r(t) = "+r)+" (t in "+TG(C)+", r in "+RE(C)+"). ",w1=(F,a,b)=>rund(ev(F,b)-ev(F,a)),D={dz:1,v:"t"};
+const re=(F,a,b)=>EK(tx(F,D),a,b)+" = "+Z(rund(ev(F,b)))+(a===0?" − 0":" − "+ZK(rund(ev(F,a))))+" = "+Z(w1(F,a,b)),it=(f,a,b)=>INT(a,b,kla(f,sort(f)),"t"),sum=(B,J,e)=>Z(B)+" "+e+(J<0?" − ":" + ")+Z(Math.abs(J))+" "+e;
+const bild=(C,f,a,b,T)=>{const g=t=>ev(f,t);return xf(g,0,T,{ax:AX(C),ls:[T>9?2:1,schr(Math.max(...[...Array(41).keys()].map(i=>Math.abs(g(T*i/40))))*1.2)],flf:[[g,a,b,g((a+b)/2)<0?"#FBD5C2":null]],fn:[[g,0,T,RG.r]]});};
+function c(lv,i){const t=typ(i,5),C=ctx("m3"),R=ra(lv,C),e=C.e;let f=R.f,F=integ(f),T=R.T;
+ if(t===0){const J=w1(F,0,T),B0=rnd(2,12)*C.f*2;return mit(num(kf(C,sort(f))+"Am Anfang ist "+B_("B(0) = "+Z(B0)+" "+e)+". Berechne ohne CAS den Bestand nach "+NZ(C,T)+".",rund(B0+J),e,re(F,0,T)+" → B("+T+") = "+sum(B0,J,e)+" = "+Z(rund(B0+J))+" "+e,lv===0?bild(C,f,0,T,T):""),"end");}
+ if(t===1){const a=rnd(1,Math.max(1,T-2)),J=w1(F,a,T),B0=rnd(4,14)*C.f*2;return mit(num(kf(C,sort(f))+"Nach "+NZ(C,a)+" ist "+B_("B("+a+") = "+Z(B0)+" "+e)+". Berechne ohne CAS den Bestand nach "+NZ(C,T)+".",rund(B0+J),e,re(F,a,T)+" → B("+T+") = "+sum(B0,J,e)+" = "+Z(rund(B0+J))+" "+e,lv===0?bild(C,f,a,T,T):""),"mid");}
+ if(t===2){const g={T:f.T.map(([k,x])=>[neg(k),x]),E:0},G=integ(g),a=lv===0?0:rnd(0,T-2),J=w1(G,a,T),B0=Math.ceil(-J/(C.f*2))*C.f*2+rnd(1,6)*C.f*2;
+  return mit(num(kf(C,sort(g))+(a?"Nach "+NZ(C,a):"Am Anfang")+" ist "+B_("B("+a+") = "+Z(B0)+" "+e)+". Wie groß ist der Bestand nach "+NZ(C,T)+"?",rund(B0+J),e,re(G,a,T)+" → B("+T+") = "+sum(B0,J,e)+" = "+Z(rund(B0+J))+" "+e,lv===0?bild(C,g,a,T,T):""),"ab");}
+ if(t===3){const a=lv===2?rnd(1,2):0,J=w1(F,a,T),B0=rnd(2,12)*C.f*2,E=rund(B0+J);return mit(num(kf(C,sort(f))+"Nach "+NZ(C,T)+" ist "+B_("B("+T+") = "+Z(E)+" "+e)+". Wie groß war der Bestand "+(a?"nach "+NZ(C,a):"am Anfang")+"?",B0,e,re(F,a,T)+" → B("+a+") = "+sum(E,-J,e)+" = "+Z(B0)+" "+e),"anf");}
+ if(lv<2&&Math.random()<.4){const a=lv?rnd(1,2):0,B0=rnd(3,12)*C.f*2,In=INT(a,T,"r(t)","t"),ok=Z(B0)+" + "+In;return mit(mc(C.n+": Bekannt sind r(t) und "+B_("B("+a+") = "+Z(B0)+" "+e)+". Welche Rechnung ergibt den Bestand nach "+NZ(C,T)+"?","",ok,[In,Z(B0)+" − "+In,Z(B0)+" · "+In],"Endbestand = Anfangsbestand + Integral"),"re");}
+ const W=pick(["Eine Sprinterin","Ein E-Scooter","Der 🦊 auf dem Skateboard","Ein Rennrad"]),v0=lv===0?0:rnd(1,5),a0=pick([.2,.4,.6]),a=lv===2?rnd(1,3):0,U=a+rnd(2,5)*(lv===2?1:2);f=fk([[[Math.round(a0*10),10],1],...(v0?[[v0,0]]:[])]);F=integ(f);const J=w1(F,a,U);
+ return mit(num(W+" ist mit "+R_("v(t) = "+sort(f))+" unterwegs (t in s, v in m/s). Wie weit kommt "+(W==="Eine Sprinterin"?"sie":W==="Ein Rennrad"?"es":"er")+" "+(a?"zwischen "+a+" s und "+U+" s":"in den ersten "+U+" s")+"?",J,"m",it(f,a,U)+" = "+re(F,a,U)+" → "+Z(J)+" m"),"weg");}
+return{a,b,c};
 })();
 
 const BOSS={id:"m",name:"Endgegner",gen:(lv,i)=>{const L=ALLE.filter(t=>stars(t.id)>=1||(S.lehrer&&!ALLE.some(x=>stars(x.id))));return pick(L).gen(lv);}};
