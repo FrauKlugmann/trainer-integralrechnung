@@ -238,7 +238,7 @@ const LEVELS=[{nr:1,name:"Von der Änderung zum Bestand",spiele:[{id:"1a",nr:"1-
 {nr:4,name:"Der Hauptsatz",spiele:[{id:"4a",nr:"4-1",name:"Hauptsatz verstehen",gen:(l,i)=>KM.a(l,i)},{id:"4b",nr:"4-2",name:"Integrale ohne CAS berechnen",gen:(l,i)=>KM.b(l,i)},{id:"4c",nr:"4-3",name:"Endbestand im Sachzusammenhang",gen:(l,i)=>KM.c(l,i),runde:5}]},
 {nr:5,name:"Verkettungen mit linearer innerer Funktion",spiele:[{id:"5a",nr:"5-1",name:"Stammfunktion bei Verkettungen",gen:(l,i)=>KN.a(l,i)},{id:"5b",nr:"5-2",name:"Bestimmte Integrale ohne CAS",gen:(l,i)=>KN.b(l,i)},{id:"5c",nr:"5-3",name:"Gesamtänderung und Endbestand",gen:(l,i)=>KN.c(l,i),runde:5}]},
 {nr:6,name:"Flächen zwischen Graph und x-Achse",spiele:[{id:"6a",nr:"6-1",name:"Integral oder Flächeninhalt?",gen:(l,i)=>KO.a(l,i)},{id:"6b",nr:"6-2",name:"Flächeninhalte ohne CAS",gen:(l,i)=>KO.b(l,i)},{id:"6c",nr:"6-3",name:"Im Sachzusammenhang",gen:(l,i)=>KO.c(l,i),runde:5}]},
-{nr:7,name:"Flächen zwischen zwei Graphen",info:"kommt bald"},
+{nr:7,name:"Flächen zwischen zwei Graphen",spiele:[{id:"7a",nr:"7-1",name:"Schnittstellen und obere Funktion",gen:(l,i)=>KP.a(l,i)},{id:"7b",nr:"7-2",name:"Flächeninhalte ohne CAS",gen:(l,i)=>KP.b(l,i)},{id:"7c",nr:"7-3",name:"Im Sachzusammenhang",gen:(l,i)=>KP.c(l,i),runde:5}]},
 {nr:8,name:"Bestände und Gesamtmengen",info:"kommt bald"},
 {nr:9,name:"Gemischte Aufgaben",info:"kommt bald"}];
 const ALLE_LEVEL_DA=false; /* auf true setzen, wenn alle 9 Level gebaut sind: Dann erscheinen Endgegner und Master-Level */
@@ -877,6 +877,149 @@ function c(lv,i){const t=typ(i,5);
  if(lv===0)return mit(E("Wie groß ist die Querschnittsfläche der Mulde?","rund @ m²",M,e1),"hü");
  if(lv===1)return mit(E("Wie groß sind beide Querschnittsflächen zusammen?","rund @ m²",H+M,e1+" → zusammen rund "+Z(z1(H+M))+" m²"),"hü");
  return mit(E("Die Strecke ist "+br+" m breit. Wie viel Erde wird aus der Mulde ausgehoben?","rund @ m³",M*br,e1+" → V ≈ "+Z(z1(M))+" m² · "+br+" m, genau gerechnet rund "+Z(z1(M*br))+" m³"),"hü");}
+return{a,b,c};
+})();
+
+/* ================= Level 7: Flächen zwischen zwei Graphen ================= */
+const KP=(()=>{
+const {fk,integ,ev,tx,q,qp,qm,qv,nz,T_}=KK,TK="#00838F",neg=a=>[-a[0],a[1]],ab=a=>[Math.abs(a[0]),a[1]],FE=" FE";
+/* ─── Woche 7: Fläche zwischen zwei Graphen, quadratische Kästchen, x- und y-Achse gleich eingeteilt ─── */
+/* o: f, g, w, k = Schritt der Achsenzahlen (beide Achsen), teile=[[a,b]] Fläche zwischen f und g (f oben türkis, g oben orange schraffiert), unter=[[Funktion,a,b,Farbe]] Fläche bis zur x-Achse,
+   ss=[Schnittstellen], nz=[Nullstellen], nf/ng=[x,y] Platz für die Namen, vl, al, fn, pts wie rateSvg, tid/uid/sid = ids für Schritte */
+let ZGn=0;
+function ZG(o){const hid="lk"+(++ZGn);let [x0,x1,y0,y1]=o.w;const W=o.W||440,k=o.k||1,gi=o.gi||k/2,fs=o.fs||13,ny=(y1-y0)/gi,Hm=o.Hm||430;let c=(W-28)/((x1-x0)/gi);
+  if(c*ny+24>Hm){c=(Hm-24)/ny;const e=(W-28)/c*gi-(x1-x0);x0-=e/2;x1+=e/2;}
+  const H=Math.round(c*ny+24),X=x=>14+(x-x0)/(x1-x0)*(W-28),Y=y=>12+(y1-y)/(y1-y0)*(H-24),n=v=>v.toFixed(1),N0=()=>0,f=o.f,g=o.g||N0;
+  const grp=(id,t)=>id?'<g class="tel" data-id="'+id+'">'+t+'</g>':t;
+  const pol=(u,v,a,b,col)=>{let p="";for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;p+=(i?"L":"M")+n(X(x))+" "+n(Y(u(x)));}for(let i=80;i>=0;i--){const x=a+(b-a)*i/80;p+="L"+n(X(x))+" "+n(Y(v(x)));}return '<path d="'+p+'z" fill="'+col+'"/>';};
+  const HA="url(#"+hid+")";let fl="";
+  (o.teile||[]).forEach(([a,b],ti)=>{let s=a,v=0,t="";const M=600;for(let i=0;i<=M;i++){const x=a+(b-a)*(i+.5)/M,d=f(x)-g(x),z=i===M?0:(Math.abs(d)<1e-9?v:Math.sign(d));if(v&&z!==v){const q=a+(b-a)*i/M;t+=pol(f,g,s,q,v>0?"#BFE3E6":HA);s=q;}v=z;}fl+=grp((o.tid||[])[ti],t);});
+  (o.unter||[]).forEach(([u,a,b,col],i)=>{fl+=grp((o.uid||[])[i],pol(u,N0,a,b,col==="o"?HA:"#BFE3E6"));});
+  const al=[...(o.al||[])];if(o.nf)al.push([o.nf[0],o.nf[1],"f",RG.b]);if(o.ng)al.push([o.ng[0],o.ng[1],"g",RG.r]);
+  const fns=[[f,o.fv??x0,o.fb??x1,RG.b],...(o.g&&o.gz!==false?[[o.g,o.gv??x0,o.gb??x1,RG.r]]:[]),...(o.fn||[])];
+  /* Zahlen so setzen, dass sie auf keinem Graphen liegen */
+  const stoer=[];fns.forEach(([u,a,b])=>{for(let i=0;i<=900;i++){const x=a+(b-a)*i/900,y=u(x);if(y>=y0&&y<=y1)stoer.push([X(x),Y(y)]);}});
+  const S=o.ss||[],vls=[...S.map(x=>[x,Math.min(0,f(x)),Math.max(0,f(x))]),...(o.vl||[]).map(x=>[x,y0,y1])];vls.forEach(([x,a,b])=>{for(let i=0;i<=60;i++)stoer.push([X(x),Y(a+(b-a)*i/60)]);});
+  const boxen=al.map(([t,y,s])=>[X(t)-String(s).replace(/<.*?>/g,"").length*(fs+4)*.33-2,Y(y)-(fs+4)*.45,X(t)+String(s).replace(/<.*?>/g,"").length*(fs+4)*.33+2,Y(y)+(fs+4)*.55]);
+  boxen.push([X(0)+4,Y(y1)-4,X(0)+24,Y(y1)+14]);[...S.map(x=>[x,f(x)]),...(o.nz||[]).map(x=>[x,0])].forEach(([x,y])=>boxen.push([X(x)-6,Y(y)-6,X(x)+6,Y(y)+6]));
+  const frei=(b,mal)=>!stoer.some(([x,y])=>x>b[0]-2&&x<b[2]+2&&y>b[1]-1&&y<b[3]+1)&&!boxen.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])&&b[0]>1&&b[2]<W-1&&b[1]>0&&b[3]<H;
+  const halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';let zs="";
+  const setz=(t,L)=>{const w=t.length*fs*.56;for(const [px,py,an] of L){const l=an==="end"?px-w:an==="start"?px:px-w/2,b=[l,py-fs*.75,l+w,py+1];if(frei(b)){boxen.push(b);zs+='<text x="'+n(px)+'" y="'+n(py)+'" font-size="'+fs+'" text-anchor="'+an+'" '+halo+'>'+t+'</text>';return;}}};
+  /* Name der x-Achse: über der Achse, sonst darunter, wenn ein Graph im Weg ist */
+  const AX=o.ax||["x","y"],aw=AX[0].length*(fs+1)*.56,ay=[Y(0)-8,Y(0)+2*fs+9].filter(y=>y<H-2),ab=y=>[X(x1)-4-aw,y-fs*.8,X(x1)-3,y+2],aY=ay.find(y=>frei(ab(y)))||ay[0];if(AX[0]){boxen.push(ab(aY));zs+='<text x="'+n(X(x1)-4)+'" y="'+n(aY)+'" font-size="'+(fs+1)+'" font-weight="bold" text-anchor="end" '+halo+'>'+AX[0]+'</text>';}
+  for(let i=Math.ceil(x0/k+.25);i*k<x1-k*.3;i++){if(!i)continue;const x=i*k,px=X(x);zs+='<path d="M'+n(px)+" "+n(Y(0)-3.5)+'v7" stroke="#000"/>';const t=rgz(x),u=Y(0)+fs+4,d=Y(0)-8;setz(t,[[px-(x<0?3:0),u,"middle"],[px-5,u,"end"],[px+5,u,"start"],[px-(x<0?3:0),d,"middle"],[px-6,d,"end"],[px+6,d,"start"]]);}
+  for(let i=Math.ceil(y0/k+.2);i*k<y1-k*.35;i++){if(!i)continue;const y=i*k,py=Y(y);zs+='<path d="M'+n(X(0)-3.5)+" "+n(py)+'h7" stroke="#000"/>';const t=rgz(y),m=py+fs*.36;setz(t,[[X(0)-6,m,"end"],[X(0)+7,m,"start"],[X(0)-6,m-7,"end"],[X(0)-6,m+7,"end"],[X(0)+7,m-7,"start"],[X(0)+7,m+7,"start"]]);}
+  const pu=S.map((x,i)=>grp((o.sid||[])[i],(Math.abs(f(x))>1e-6?'<path d="M'+n(X(x))+" "+n(Y(f(x)))+"V"+n(Y(0))+'" stroke="'+RG.v+'" stroke-width="2" stroke-dasharray="5 4"/>':"")+'<circle cx="'+n(X(x))+'" cy="'+n(Y(f(x)))+'" r="5.5" fill="'+RG.v+'"/>')).join("");
+  const def='<defs><pattern id="'+hid+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#FBE3D6"/><path d="M0 0V8" stroke="#E65100" stroke-width="2.6"/></pattern></defs>';
+  const s=rateSvg({...o,w:[x0,x1,y0,y1],W,H,g:[gi,gi],ls:[k,k],zahlen:false,ax:["",AX[1]],pc:[],fn:fns,al,pts:[...(o.nz||[]).map(x=>[x,0,"",0,0,"#000"]),...(o.pts||[])],extra:()=>zs+pu+(o.extra2?o.extra2(X,Y):"")});
+  return s.replace('" stroke="#dde3ea" fill="none"/>',m=>m+def+fl);}
+
+const evq=(F,x)=>{const X=Array.isArray(x)?x:q(x);return F.T.reduce((s,[c,e])=>{let p=[1,1];for(let i=0;i<e[0];i++)p=qm(p,X);return qp(s,qm(c,p));},[0,1]);};
+const QF=a=>a[1]===1?Z(a[0]):(a[0]<0?"−":"")+fr(Math.abs(a[0]),a[1]),BE=t=>'<span class="betr">'+t+'</span>',A_=i=>"A"+(i?"<sub>"+i+"</sub>":""),X_=i=>"x<sub>"+i+"</sub>";
+/* Funktion als Liste [c0, c1, c2, c3] mit Brüchen [Zähler, Nenner] */
+const B2=c=>Array.isArray(c)?q(...c):Number.isInteger(c)?q(c):q(Math.round(c*1000),1000);
+const po=(...c)=>c.map(B2),pl=(a,b)=>Array.from({length:Math.max(a.length,b.length)},(_,i)=>qp(a[i]||[0,1],b[i]||[0,1])),mi=a=>a.map(neg),sub=(a,b)=>pl(a,mi(b)),ma=(k,a)=>a.map(c=>qm(B2(k),c));
+const F=a=>fk(a.map((c,i)=>[c,i]).filter(([c])=>c[0]!==0)),tt=a=>tx(F(a)),td=(a,o)=>tx(F(a),{dz:1,...o}),fx=a=>x=>a.reduce((s,c,i)=>s+qv(c)*x**i,0);
+const FB=(a,d)=>B_("f(x) = "+(d?td(a):tt(a))),GR=(a,d)=>R_("g(x) = "+(d?td(a):tt(a))),FG2=(f,g,d)=>FB(f,d)+" und "+GR(g,d);
+const lin=(k,r,s)=>ma(k,po(r*s,-(r+s),1)),kub=(k,r,s)=>ma(k,po(0,r*s,-(r+s),1)); /* k(x−r)(x−s) · kx(x−r)(x−s) */
+/* schon vergeben in Tafelbild, Übungen, Nochmal erklärt, Escape-Room */
+const kl=(f,g)=>[tt(f),tt(g)].sort().join("|");
+const WEG=new Set([[po(4,0,[-1,2]),po(0,0,[1,2])],[po(1,2,[-1,2]),po(-1,[1,2])],[po(4,0,-1),po(2,1)],[po(3,0,-1),po(0,-2)],[po(5,0,-1),po(-3,0,1)],[po(0,0,-1),po(-8,0,1)],[po(5,2,-1),po(5,-4,1)],[po(0,-2,0,1),po(0,0,-1)],[po(0,0,[1,2]),po(1,[1,2])],[po(0,0,1),po(6,-1)],[po(0,0,1),po(-4,4)],[po(0,0,0,[1,2]),po(0,2)],[po(0,0,[1,2]),po(2)],[po(0,2),po(0,0,1)],[po(4,0,-1),po(3)],[po(0,0,0,1),po(0,1)],[po(0,5,-1),po(-3,1)],
+ [po(3,1),po(-3,0,1)],[po(4),po(0,0,1)],[po(4,1),po(0,0,[1,2])],[po(0,-1),po(0,-4,1)],[po(0,1),po(0,0,1)],[po(3,0,-1),po(-3,1)],[po(3,0,-1),po(0,-2,1)],[po(0,2),po(-4,-1,1)],[po(0,3),po(0,0,1)],[po(4,-1),po(0,1)],[po(2,2,-1),po(-2,0,1)],[po(0,0,-3,1),po(0,-2)],[po(0,-2,1),po(0,1)],[po(3,2),po(0,0,1)],[po(5,0,-1),po(-1,1)],[po(0,6),po(0,0,1)],[po(0,0,0,1),po(0,4)],[po(9),po(0,0,1)],
+ [po(0,4,-1),po(0,1)],[po(5,0,-1),po(2,2)],[po(0,9,-6,1),po(0,1)],[po(0,0,[1,2]),po(4,-1)],[po(2,0,-1),po(0,-1)],[po(1,0,1),po(3,1)],[po(1,4,-1),po(1,0,1)],[po(0,-1,0,1),po(0,3)],[po(6,1,-1),po(0,0,1)]].map(([a,b])=>kl(a,b)));
+const frei=(f,g)=>!WEG.has(kl(f,g))&&tt(f)!=="0"&&tt(g)!=="0";
+const tausch=(f,g)=>Math.random()<.5?[f,g]:[g,f];
+const erg=(frage,w,ex,svg)=>Object.assign(fe(frage,"A = @ FE",[w[1]===1?w[0]:w[0]+"/"+w[1]],ex,{tol:w[1]===1?1e-9:.0051,svg:svg||"",h:w[1]===1?"":"Brüche mit Schrägstrich eingeben, z. B. 2/3. Eine Dezimalzahl zählt auch."}),{loes:"<b>A = "+QF(w)+FE+"</b>"});
+const wq=(D,u,v)=>qp(evq(D,v),neg(evq(D,u)));
+/* Rechenweg über die Grenzen G; S = alle Schnittstellen */
+const weg=(f,g,S,G)=>{const d=sub(f,g),D=integ(F(d)),P=G.slice(1).map((v,k)=>[G[k],v]),W=P.map(([u,v])=>ab(wq(D,u,v))),A=W.reduce(qp,[0,1]),m=P.length>1;
+  return{A,W,ex:"Schnittstelle"+(S.length>1?"n":"")+": "+S.map(Z).join(", ")+"<br>f(x) − g(x) = "+tt(d)+" → "+T_("D(x) = "+tx(D))+"<br>"+P.map(([u,v],k)=>A_(m?k+1:0)+" = "+BE("D("+Z(v)+") − D("+Z(u)+")")+FE+" = "+QF(W[k])+FE).join("<br>")+(m?"<br>A = "+W.map(w=>QF(w)+FE).join(" + ")+" = "+QF(A)+FE:"")};};
+/* Bild: Fenster und Plätze für f und g selbst suchen */
+function bild(f,g,G,S,o){o=o||{};const a=typeof f==="function"?f:fx(f),b=typeof g==="function"?g:fx(g);let x0=Math.min(0,G[0])-1.3,x1=Math.max(0,G[G.length-1])+1.5,lo=0,hi=0;for(let i=0;i<=80;i++){const x=G[0]+(G[G.length-1]-G[0])*i/80;lo=Math.min(lo,o.unter?0:Math.min(a(x),b(x)));hi=Math.max(hi,o.unter?Math.min(a(x),b(x))*1.35:Math.max(a(x),b(x)));}lo-=1.1;hi+=1.4;
+  const k=o.k||(Math.max(hi-lo,x1-x0)>12?2:1),W=o.W||420,Hm=o.Hm||330,e=Math.max(hi-lo,(x1-x0)*Hm/W);const B=Math.max(x1-x0,(hi-lo)*(W-28)/(Hm-24)),mx=(x0+x1)/2,l=mx-B/2,r=mx+B/2;
+  const T=[],K=[a,b];const off=B*.045,na=[];K.forEach((u,n)=>{let best=null,bw=-1;for(let x=l+B*.05;x<=r-B*.05;x+=B/60)for(const s of [1,-1]){const y=u(x)+s*off*1.3;if(!(y>lo+off&&y<hi-off))continue;let d=9e9;for(let t=x-off*1.6;t<=x+off*1.6;t+=B/900)for(const w of K){const yy=w(t);if(isFinite(yy))d=Math.min(d,Math.hypot(t-x,yy-y));}
+     d=Math.min(d,off*1.15);const inn=x>G[0]&&x<G[G.length-1]&&(y-a(x))*(y-b(x))<0;if(inn)d*=.3;if(Math.abs(y)<off*1.3)d*=.5;if(Math.abs(x)<off*1.6)d*=.6;if(y<off*2&&y>-off*2&&x>r-B*.12)d*=.4;T.forEach(p=>{if(Math.hypot(p[0]-x,p[1]-y)<off*3)d*=.2;});S.forEach(q=>{if(Math.abs(q-x)<off)d*=.6;});if(d>bw){bw=d;best=[x,y];}}T.push(best);na.push(best);});
+  return ZG({f:a,g:b,w:[l,r,lo,hi],W,Hm:Hm+2,k,teile:o.unter?[]:[[G[0],G[G.length-1]]],ss:S,nf:na[0],ng:na[1],...o});}
+/* zufällige Aufgabe: Differenz mit gewünschten Schnittstellen */
+function gera(lv){let r,s,k,g,f,z=0;do{r=lv===0?pick([0,0,-1,-2,1]):rnd(-4,2);s=r+rnd(lv===0?2:1,lv===0?4:5);k=lv===0?pick([1,-1]):lv===1?pick([1,-1,2,-2]):pick([1,-1,2,-2,3,-3,[1,2],[-1,2]]);g=lv===0?po(rnd(-3,4),pick([0,1,-1,2])):po(rnd(-4,5),nz(-4,4));f=pl(g,lin(k,r,s));z++;}while(!frei(f,g)||f.some(c=>Math.abs(qv(c))>12)||qv(ab(B2(k)))*(s-r)**3/6>60);[f,g]=tausch(f,g);return{f,g,S:[r,s]};}
+function para(lv){let r,s,a1,a2,f,g;do{r=lv===0?pick([0,-1,-2]):rnd(-3,2);s=r+rnd(lv===0?2:1,lv===2?5:4);a1=pick(lv===0?[-1]:lv===1?[-1,-2]:[-1,-2,2,3]);a2=lv===2?pick([1,-1,2]):1;if(a1===a2)a2=-a2;g=po(rnd(-4,4),lv===0?0:rnd(-3,3),a2);f=pl(g,lin(a1-a2,r,s));}while(!frei(f,g)||qv(f[2])===0||f.some(c=>Math.abs(qv(c))>12)||Math.abs(a1-a2)*(s-r)**3/6>60);[f,g]=tausch(f,g);return{f,g,S:[r,s]};}
+function drei(lv){let r,s,k,f,g,S;do{if(lv===0){s=rnd(1,2);r=-s;k=pick([1,2,4]);}else{r=rnd(-3,3);s=rnd(-3,4);k=lv===1?pick([1,2]):pick([1,2,3,-1,-2]);}if(!r||!s||r>=s)continue;S=[r,0,s].sort((x,y)=>x-y);g=lv===0?po(0,nz(-3,3)):pick([po(0,nz(-3,3)),po(0,0,nz(-2,2)),po(0,nz(-2,2),nz(-2,2))]);f=pl(g,kub(k,r,s));if(!frei(f,g)||tt(f)==="0"||qv(f[3])===0||f.some(c=>Math.abs(qv(c))>12))S=null;else{const w=weg(f,g,S,S).A;if(qv(w)>60||w[1]>(lv===0?2:12))S=null;}}while(!S);[f,g]=tausch(f,g);return{f,g,S};}
+const eng=(f,g,G,m)=>{let hi=0,lo=0;for(let i=0;i<=60;i++){const x=G[0]+(G[G.length-1]-G[0])*i/60;for(const u of [f,g]){const y=fx(u)(x);hi=Math.max(hi,y);lo=Math.min(lo,y);}}return hi-lo<=(m||11);};
+const mitBild=gen=>{let A,n=0;do{A=gen();n++;}while((!eng(A.f,A.g,A.S,A.S.length>2?8:11)||A.S.slice(1).some((v,j)=>{const u=A.S[j];let m=0;for(let i=1;i<20;i++){const x=u+(v-u)*i/20;m=Math.max(m,Math.abs(fx(A.f)(x)-fx(A.g)(x)));}return m<.6;}))&&n<900);return A;};
+/* ----- 7-1 Schnittstellen, Grenzen, obere Funktion ----- */
+const SP=[["An einer Schnittstelle gilt f(x) = g(x).",1,"Dort haben beide Graphen denselben Punkt."],["Die Nullstellen von f und g sind die Grenzen der Fläche zwischen f und g.",0,"Die Grenzen sind die Schnittstellen."],["Liegt f im ganzen Intervall über g, dann ist das Integral über f(x) − g(x) positiv.",1,"Obere minus untere Funktion ist dort nirgends negativ."],["Verschiebt man beide Graphen um 7 nach oben, wird die Fläche dazwischen um 7 FE größer.",0,"Die Differenz f(x) − g(x) bleibt gleich, also auch die Fläche."],["Liegt g über f, liefert das Integral über f(x) − g(x) einen negativen Wert.",1,"Der Flächeninhalt ist dann der Betrag."],["Haben f und g drei Schnittstellen, kann es zwei Teilflächen geben.",1,"Von der ersten bis zur zweiten und von der zweiten bis zur dritten Schnittstelle."],["Für „obere minus untere Funktion“ muss die Fläche über der x-Achse liegen.",0,"Die Lage zur x-Achse spielt keine Rolle."],["Liegt f(2) unter g(2), dann liegt f bei x = 2 unter g.",1,"Genau das zeigt ein Testwert."],["Vertauscht man f und g, ändert das Integral sein Vorzeichen.",1,"g(x) − f(x) ist das Gegenteil von f(x) − g(x)."],["Ein Testwert darf auch außerhalb der Schnittstellen liegen.",0,"Er muss zwischen den Schnittstellen liegen, sonst sagt er nichts über die Fläche."]];
+const IT=(S,t)=>INT(Z(S[0]),Z(S[S.length-1]),"("+t+")"),oben=(f,g,u,v)=>fx(f)((u+v)/2)>fx(g)((u+v)/2);
+function a(lv,i){const t=typ(i,6);
+ if(t===0){const A=mitBild(()=>lv===0?gera(0):lv===1?para(pick([0,1])):drei(pick([0,1]))),n=A.S.length,svg=bild(A.f,A.g,A.S,[],{ss:[],punkte:1});
+  if(n===3)return mit(fe("Lies ab: Von wo bis wo reicht die ganze gefärbte Fläche, und wo muss man teilen?","von @k bis @k, teilen bei @k",[A.S[0],A.S[2],A.S[1]],"Schnittstellen: "+A.S.map(Z).join(", ")+" → An der mittleren wechseln oben und unten.",{svg}),"gr");
+  return mit(fe("Lies die Grenzen der gefärbten Fläche ab.","von @k bis @k",A.S,"Die Grenzen sind die Schnittstellen "+A.S.map(Z).join(" und "),{svg}),"gr");}
+ if(t===1){const A=lv===0?gera(0):lv===1?para(1):drei(1),n=A.S.length,d=sub(A.f,A.g);
+  return mit(fe(FG2(A.f,A.g)+": Berechne die Schnittstellen ohne CAS (die kleinste zuerst).",A.S.map((_,k)=>X_(k+1)+" = @k").join(", &ensp;"),A.S,"f(x) − g(x) = "+tt(d)+" = 0 → "+(n===3?"x ausklammern → ":"")+A.S.map((s,k)=>X_(k+1)+" = "+Z(s)).join(", ")),"ss");}
+ if(t===2){let A,u,v;do{A=lv===0?gera(0):lv===1?para(1):drei(1);const j=A.S.length===3?rnd(0,1):0;u=A.S[j];v=A.S[j+1];}while(v-u<2);const w=u<0&&v>0?0:u+1,yf=evq(F(A.f),w),yg=evq(F(A.g),w),ok=qv(yf)>qv(yg)?"f liegt oben":"g liegt oben";
+  if(lv===2&&yf[1]===1&&yg[1]===1)return mit(fe(FG2(A.f,A.g)+": Zwischen den Schnittstellen "+Z(u)+" und "+Z(v)+" liegt "+Z(w)+" &ensp;→ Berechne mit diesem Testwert:","f("+Z(w)+") = @k, &ensp; g("+Z(w)+") = @k",[qv(yf),qv(yg)],"Zwischen "+Z(u)+" und "+Z(v)+": "+ok+"."),"te");
+  return mit(mc(FG2(A.f,A.g)+" haben die Schnittstellen "+Z(u)+" und "+Z(v)+" &ensp;→ Was gilt dazwischen?","",ok,["f liegt oben","g liegt oben"],"Testwert "+Z(w)+": f("+Z(w)+") = "+QF(yf)+", g("+Z(w)+") = "+QF(yg)+" → "+ok),"te");}
+ if(t===3){let f,g,ok,L;do{g=lv===0?po(nz(-5,6),nz(-3,3)):po(nz(-6,6),nz(-4,4),lv===1?pick([1,-1]):nz(-3,3));f=lv===0?po(rnd(-3,6),0,pick([1,-1])):po(rnd(-5,6),rnd(-4,4),lv===1?pick([2,-1,1]):nz(-3,3));ok=tt(sub(f,g));const ohne=pl(sub(f,po(0,0,...g.slice(2))),po(0,0));/* nur der erste Term bekommt das Minus */
+    const h=g.length>2?pl(f,[g[0],g[1],neg(g[2])]):pl(f,[g[0],neg(g[1])]);L=[tt(h),tt(sub(g,f)),tt(pl(f,g)),tt(pl(f,[neg(g[0]),...g.slice(1)]))].filter(x=>x!==ok&&x!=="0");L=[...new Set(L)];}while(ok==="0"||L.length<3||!frei(f,g));
+  return mit(mc(FG2(f,g)+": Was ist f(x) − g(x)?","",ok,L.slice(0,3),"f(x) − g(x) = "+tt(f)+" − ("+tt(g)+") = "+ok),"di");}
+ if(t===4){let A,L,ok;do{A=lv===0?gera(0):lv===1?para(1):gera(2);const h=oben(A.f,A.g,A.S[0],A.S[1])?sub(A.f,A.g):sub(A.g,A.f);ok=IT(A.S,tt(h));const e=[A.S[0]-1,A.S[1]+1];L=[IT(A.S,tt(mi(h))),IT(A.S,tt(pl(A.f,A.g))),IT(e,tt(h)),IT([-A.S[1],-A.S[0]],tt(h))].filter(x=>x!==ok&&!x.includes("(0)"));L=[...new Set(L)];}while(L.length<3);
+  L=[L[0],...shuffle(L.slice(1)).slice(0,2)];return mit(mc(FG2(A.f,A.g)+" schließen eine Fläche ein. Welches Integral liefert direkt ihren Flächeninhalt?","",ok,L,"Schnittstellen "+A.S.map(Z).join(" und ")+", dazwischen liegt "+(oben(A.f,A.g,...A.S)?"f":"g")+" oben: obere minus untere Funktion."),"in");}
+ const x=zk("sp7",SP);return mit(stimmt(x[0],!!x[1],x[2]),x[0]);}
+/* ----- 7-2 Flächeninhalte ohne CAS ----- */
+const klein=(A,lv)=>{const w=weg(A.f,A.g,A.S,A.S).A;return w[1]<=(lv===0?3:6);};
+const ohneRest=(gen,lv)=>{let A;do{A=gen();}while(!klein(A,lv));return A;};
+function b(lv,i){const t=typ(i,7),EG=" schließen eine Fläche ein. Berechne ihren Inhalt ohne CAS.";
+ if(t===0){const A=lv===0?mitBild(()=>ohneRest(()=>gera(0),0)):ohneRest(()=>gera(lv),lv),R=weg(A.f,A.g,A.S,A.S);return mit(erg(FG2(A.f,A.g)+EG,R.A,R.ex,lv===0?bild(A.f,A.g,A.S,A.S):""),"g");}
+ if(t===1){const A=lv===0?mitBild(()=>ohneRest(()=>para(0),0)):ohneRest(()=>para(lv),lv),R=weg(A.f,A.g,A.S,A.S);return mit(erg(FG2(A.f,A.g)+EG,R.A,R.ex,lv===0?bild(A.f,A.g,A.S,A.S):""),"p");}
+ if(t===2){const A=drei(lv),R=weg(A.f,A.g,A.S,A.S);return mit(erg(FG2(A.f,A.g)+" schließen zwei Teilflächen ein. Berechne den gesamten Flächeninhalt ohne CAS.",R.A,"x ausklammern! "+R.ex),"k");}
+ if(t===3){let A,G,R;do{if(lv===0){const m=pick([1,2]),x=rnd(1,3),n=rnd(0,2);A={g:po(n,1),S:[x]};A.f=pl(A.g,po(m*x,-m));if(tt(A.f)==="0")continue;[A.f,A.g]=tausch(A.f,A.g);G=[0,x,x+rnd(1,3)];}else{A=gera(lv);const [r,s]=A.S;G=lv===1?(s-r<2?null:[rnd(r+1,s-1),s,s+rnd(1,2)]):pick([[r-1,r,s],[r-1,r,s,s+1],[rnd(r,s-1),s,s+2]]);}if(!G||!frei(A.f,A.g)){R=null;continue;}R=weg(A.f,A.g,A.S,G);}while(!R||R.A[1]>(lv===0?1:6)||qv(R.A)>60);
+  const u=G[0],v=G[G.length-1];return mit(erg(FG2(A.f,A.g)+": Berechne ohne CAS den Flächeninhalt zwischen den Graphen über dem Intervall von "+Z(u)+" bis "+Z(v),R.A,R.ex),"iv");}
+ if(t===4){ /* zwei Graphen und x-Achse */
+  if(lv===0){let m,x,n,c;do{m=pick([1,2]);x=rnd(1,4);n=pick([1,2]);c=(m+n)*x;}while((m*x*(c/n))%1||m*x>7||c/n>8||(m===1&&n===1&&x===2)||c%n);const N=c/n,h=m*x,w=q(h*N,2),f=po(0,m),g=po(c,-n);return mit(erg(FG2(f,g)+" schließen mit der x-Achse eine Fläche ein. Berechne ihren Inhalt.",w,"Schnittstelle: "+x+", Nullstellen: 0 und "+N+"<br>Dreieck mit Grundseite "+N+" und Höhe "+h+": A = "+HB+" · "+N+" · "+h+" FE = "+QF(w)+FE,bild(f,g,[0,N],[x],{nz:[0,N],unter:[[fx(f),0,x],[fx(g),x,N,"o"]]})),"xa");}
+  if(lv===1){let k,x,m,c;do{k=pick([[1,2],[1,1],[2,1],[1,4],[3,1]]);x=rnd(1,4);m=rnd(1,4);c=qv(k)*x*x+m*x;}while(c%1||c%m||c>16||(qv(k)===1&&m===1&&x===2)||(qv(k)===.5&&m===1&&x===2)||c/m-x>6);const f=po(0,0,k),g=po(c,-m),N=c/m,h=q(Math.round(qv(k)*x*x*2),2),w1=qm(k,q(x**3,3)),w2=qm(h,q(N-x,2)),w=qp(w1,w2);
+   return mit(erg(FG2(f,g)+" schließen im I. Quadranten mit der x-Achse eine Fläche ein. Berechne ihren Inhalt ohne CAS.",w,"Schnittstelle: "+x+", Nullstellen: 0 und "+N+"<br>"+A_(1)+" (unter f, 0 bis "+x+") = "+QF(w1)+FE+"<br>"+A_(2)+" (unter g, "+x+" bis "+N+") = "+QF(w2)+FE+"<br>A = "+QF(w)+FE,h[0]/h[1]<=9?bild(f,g,[0,N],[x],{nz:[0,N],unter:[[fx(f),0,x],[fx(g),x,N,"o"]]}):""),"xa");}
+  let r,m;do{r=rnd(1,4);m=rnd(1,4);}while((r===2&&m===1)||(2*r)%m);const x=r*r,N=x+r/m,w1=q(2*r**3,3),w2=q(r*(N-x),2),w=qp(w1,w2),c=r+m*x;
+  return mit(erg(B_("f(x) = √x")+" und "+GR(po(c,-m))+" schließen mit der x-Achse eine Fläche ein. Berechne ihren Inhalt ohne CAS.",w,"Schnittstelle: "+x+", Nullstellen: 0 und "+N+"<br>"+A_(1)+" (unter f, 0 bis "+x+") = "+QF(w1)+FE+"<br>"+A_(2)+" (Dreieck unter g, "+x+" bis "+N+") = "+QF(w2)+FE+"<br>A = "+QF(w)+FE),"xa");}
+ if(t===5){
+  if(lv===0){const m=pick([2,4,5,6,1]);if(Math.random()<.5||m===1){const h=rnd(5,40)/2,bb=rnd(1,5);return mit(num("Die Graphen von f und g sind beide symmetrisch zur y-Achse. Zwischen ihnen liegen von 0 bis "+bb+" genau "+Z(h)+" FE. Wie viel ist es von "+Z(-bb)+" bis "+bb+"?",2*h,"FE","Beide Hälften sind gleich groß: 2 · "+Z(h)+FE+" = "+Z(2*h)+FE),"rü");}
+   const J=rnd(3,20),K=rnd(1,J-1);return mit(num("Die Fläche unter f beträgt von 0 bis 3 genau "+J+" FE, die unter g "+K+" FE. f liegt über g, beide über der x-Achse. Wie groß ist die Fläche dazwischen?",J-K,"FE",J+" FE − "+K+" FE = "+(J-K)+FE),"rü");}
+  if(lv===1){const m=pick([1,2,4,5,6]);const A=q(m**3,6);return mit(num(B_("f(x) = m · x")+" mit m > 0 und "+R_("g(x) = x²")+" schließen "+QF(A)+" FE ein. Wie groß ist m?",m,"","Schnittstellen 0 und m → A = "+fr(1,6)+" · m³ = "+QF(A)+" → m³ = "+m**3+" → m = "+m),"rü");}
+  let k,p,c;do{k=pick([1,2,3,-1,-2,[1,2]]);p=nz(-4,4);c=rnd(-2,5);}while((qv(B2(k))===1&&c===0&&p===2)||(qv(B2(k))===-1&&c===4&&p===1)||(qv(B2(k))===.5&&c===1&&p===2)||qv(ab(B2(k)))*Math.abs(p)**3/3>45);const f=po(c,0,k),kk=B2(k),tg=[qp(B2(c),neg(qm(kk,q(p*p)))),qm(kk,q(2*p))],w=qm(ab(kk),q(Math.abs(p)**3,3));
+  return mit(erg(FB(f)+", die Tangente an den Graphen bei "+X_("T")+" = "+Z(p)+" und die y-Achse schließen eine Fläche ein. Berechne ihren Inhalt ohne CAS.",w,"Tangente: "+R_("t(x) = "+tt(tg))+"<br>f(x) − t(x) = "+tt(sub(f,tg))+"<br>Grenzen: "+[0,p].sort((x,y)=>x-y).map(Z).join(" und ")+" → A = "+QF(w)+FE),"ta");}
+ /* Fehler finden */
+ const O=["Nullstellen statt Schnittstellen benutzt.","Die Klammer um g(x) fehlt.","Untere minus obere Funktion gerechnet.","Über eine Schnittstelle hinweg integriert.","Alles ist richtig."],w=pick(lv===0?[1,2,4]:[0,1,2,3,4]),m=(txt,ex)=>mit(mc("🦊 rechnet: "+txt+" Was stimmt?","",O[w],shuffle(O.filter((_,j)=>j!==w)),ex),"f"+w);
+ if(w===0){const s=rnd(1,3),c=pick([1,4,9]),n=Math.sqrt(c);let A;do{const r=-rnd(1,4),s=rnd(1,4),g=po(0,nz(-3,3));A={g,f:pl(g,lin(-1,r,s)),S:[r,s]};}while(!frei(A.f,A.g)||A.S[0]===-A.S[1]);const N=Math.random()<.5;
+  return m(FG2(A.f,A.g)+": „g hat die Nullstelle 0, also integriere ich über f(x) − g(x) von 0 bis "+Z(A.S[1])+".“","Gleichsetzen: Schnittstellen "+A.S.map(Z).join(" und ")+". Integriert wird von "+Z(A.S[0])+" bis "+Z(A.S[1]));}
+ if(w===1){let c,n,k,f,g;do{c=rnd(2,8);n=nz(-5,5);k=nz(-3,3);f=po(c,0,-1);g=po(n,k);}while(!frei(f,g));const fa=pl(f,po(n,-k));return m(FG2(f,g)+": f(x) − g(x) = "+tt(f)+" − "+tt(g).replace(/^−/,"(−").replace(/^\(−([^ ]*)/,"(−$1)")+" = "+tt(fa),"Richtig: "+tt(f)+" − ("+tt(g)+") = "+tt(sub(f,g)));}
+ if(w===2){let A,W;do{A=gera(1);if(oben(A.f,A.g,...A.S))[A.f,A.g]=[A.g,A.f];W=wq(integ(F(sub(A.f,A.g))),...A.S);}while(W[1]>6);return m(FG2(A.f,A.g)+", Schnittstellen "+A.S.map(Z).join(" und ")+": "+IT(A.S,tt(sub(A.f,A.g)))+" = "+QF(W)+", also A = "+QF(W)+FE+".","g liegt oben. Ein Flächeninhalt ist nie negativ: A = "+QF(ab(W))+FE);}
+ if(w===3){let A,W,R;do{A=drei(1);W=wq(integ(F(sub(A.f,A.g))),A.S[0],A.S[2]);R=weg(A.f,A.g,A.S,A.S);}while(W[0]<0||W[1]>12);return m(FG2(A.f,A.g)+", Schnittstellen "+A.S.map(Z).join(", ")+": "+IT(A.S,tt(sub(A.f,A.g)))+" = "+QF(W)+", also A = "+QF(W)+FE+".","Bei "+Z(A.S[1])+" wechseln oben und unten, dort teilen: A = "+QF(R.A)+FE);}
+ let A,W;do{A=gera(1);if(!oben(A.f,A.g,...A.S))[A.f,A.g]=[A.g,A.f];W=wq(integ(F(sub(A.f,A.g))),...A.S);}while(W[1]>6);return m(FG2(A.f,A.g)+", Schnittstellen "+A.S.map(Z).join(" und ")+": "+IT(A.S,tt(sub(A.f,A.g)))+" = "+QF(W)+", also A = "+QF(W)+FE+".","f liegt oben, die Grenzen stimmen, das Ergebnis ist positiv.");}
+/* ----- 7-3 Im Sachzusammenhang ----- */
+const glatt=(x,n)=>Math.abs(x*10**n-Math.round(x*10**n))<1e-7,CA=" (CAS erlaubt)";
+const LOG=["einer Kletterhalle","eines Skateshops","einer Eisdiele","eines Gaming-Clubs","einer Schülerband"],BET=["Halfpipe aus Beton","Betonrinne für eine Wasserrutsche","Betonrinne auf dem Bikepark","Entwässerungsrinne aus Beton"],BEE=[["Ein Blumenbeet","dem Radweg","dem Bach"],["Eine Liegewiese","dem Zaun","dem Ufer"],["Eine Hundewiese","dem Gehweg","der Hecke"],["Ein Minigolf-Rasen","der Bande","dem Teichrand"]];
+function c(lv,i){const t=typ(i,5);
+ if(t===0){let w,k1,k2,A;do{w=rnd(1,4);k1=pick([.25,.5,.75,1]);k2=pick([.25,.5,.75,1]);A=4/3*(k1+k2)*w**3;}while(!glatt(A,1)||k2*w*w+k1*w*w>9||A>60);A=rund(A);const f=po((k1+k2)*w*w,0,-k1),g=po(0,0,k2),wo=zk("log"+lv,LOG),K="Das Logo "+wo+" liegt zwischen den Graphen von "+FG2(f,g,1)+" (x, f(x) und g(x) in cm). ",e0="Schnittstellen ±"+w+" → A = "+Z(A)+" cm²",svg=bild(f,g,[-w,w],[-w,w],{ax:["x in cm","y in cm"]});
+  if(lv===0)return mit(num(K+"Wie groß ist es?"+CA,A,"cm²",e0,svg),"lo");
+  if(lv===1){const n=pick([5,10,20,25]);return mit(num(K+"Wie viel Folie braucht man für "+n+" Aufkleber ohne Verschnitt?"+CA,rund(A*n),"cm²",e0+" → "+n+" · "+Z(A)+" cm² = "+Z(rund(A*n))+" cm²",svg),"lo");}
+  const s=pick([2,3,5]);return mit(num(K+"Für ein Plakat wird es "+s+"-mal so breit und "+s+"-mal so hoch. Wie groß ist es dann?"+CA,rund(A*s*s),"cm²",e0+" → "+s+" · "+s+" · "+Z(A)+" cm² = "+Z(rund(A*s*s))+" cm²"),"lo");}
+ if(t===1){let w,p,qq,d,A;do{w=rnd(1,3);p=rnd(1,8)*.05;qq=rnd(1,8)*.05;d=rnd(1,5)*.1;A=(p-qq)*2*w**3/3+2*w*d;}while(p<qq||(lv===0&&p!==qq&&w!==3)||!glatt(A,2)||A<.2||p*w*w+d>3.2||(Math.abs(p-.25)<1e-9&&Math.abs(qq-.2)<1e-9)||(Math.abs(p-.1)<1e-9&&Math.abs(qq-.05)<1e-9));A=rund(A);p=rund(p);qq=rund(qq);d=rund(d);
+  const l=rnd(2,20),n=zk("bet"+lv,BET),f=po(d,0,p),g=po(0,0,qq),K="Querschnitt einer "+n+": oben "+FB(f,1)+", unten "+GR(g,1)+" (in m), "+Z(-w)+" ≤ x ≤ "+w+". ",e0="Integral über f(x) − g(x) von "+Z(-w)+" bis "+w+" → A = "+Z(A)+" m²",svg=ZG({f:fx(f),g:fx(g),fv:-w,fb:w,gv:-w,gb:w,w:[-w-.7,w+.8,-.35,p*w*w+d+.6],W:420,Hm:320,k:w>1?1:.5,gi:w>1?.5:.25,teile:[[-w,w]],ax:["x in m","y in m"]}),V=rund(A*l);
+  if(lv===0)return mit(num(K+"Wie groß ist die Querschnittsfläche des Betons?"+CA,A,"m²",e0,svg),"be");
+  if(lv===1)return mit(num(K+"Sie ist "+l+" m lang. Wie viel Beton braucht man?"+CA,V,"m³",e0+" → V = A · l = "+Z(A)+" m² · "+l+" m = "+Z(V)+" m³",svg),"be");
+  return mit(num(K+"Es stehen genau "+Z(V)+" m³ Beton bereit. Wie lang kann sie werden?"+CA,l,"m",e0+" → l = V : A = "+Z(V)+" m³ : "+Z(A)+" m² = "+l+" m"),"be");}
+ const beet=()=>{let s,k,m,n,A,f,g;do{s=rnd(2,6);k=pick([.25,.5,.75,1,1.5]);m=pick([0,.5,-.5,.25,1]);n=rnd(1,3);A=k*s**3/6;g=po(n,m);f=pl(g,po(0,k*s,-k));}while(!glatt(A,1)||A<2||A>40||m*s+n<.5||(k===.75&&s===4&&m===.5)||!eng(f,g,[0,s],9));return{s,A:rund(A),f,g};};
+ if(t===2||t===4){const {s,A,f,g}=beet(),[wa,e1,e2]=zk("bee"+t+lv,BEE),K=wa+" liegt zwischen "+e1+" "+FB(f,1)+" und "+e2+" "+GR(g,1)+" (in m). ",e0="Schnittstellen 0 und "+s+" → A = "+Z(A)+" m²",svg=lv===2?"":bild(f,g,[0,s],[0,s],{ax:["x in m","y in m"]});
+  if(t===2){if(lv===0)return mit(num(K+"Wie groß ist die Fläche?"+CA,A,"m²",e0,svg),"ga");
+   if(lv===1){const p=rnd(2,12);return mit(num(K+"Rollrasen kostet "+p+" € pro m². Wie viel kostet der Rasen für die ganze Fläche?"+CA,rund(A*p),"€",e0+" → "+Z(A)+" m² · "+p+" €/m² = "+Z(rund(A*p))+" €",svg),"ga");}
+   const p=rnd(2,5),n=Math.ceil(rund(A/p)-1e-9);return mit(num(K+"Eine Tüte Rasensamen reicht für "+p+" m². Wie viele Tüten muss man kaufen?"+CA,n,"",e0+" → "+Z(A)+" m² : "+p+" m² ≈ "+Z(Math.round(A/p*100)/100)+" → aufrunden: "+n),"ga");}
+  const h=pick([5,10,20,15]),V=rund(A*h/100);
+  if(lv===0)return mit(num(K+"Darauf kommt eine "+Z(h/100)+" m hohe Schicht Erde. Wie viel Erde braucht man?"+CA,V,"m³",e0+" → V = A · h = "+Z(A)+" m² · "+Z(h/100)+" m = "+Z(V)+" m³",svg),"vo");
+  if(lv===1)return mit(num(K+"Darauf kommt eine "+h+" cm hohe Schicht Erde. Wie viele m³ Erde braucht man?"+CA,V,"m³",e0+", h = "+Z(h/100)+" m → V = "+Z(A)+" m² · "+Z(h/100)+" m = "+Z(V)+" m³",svg),"vo");
+  return mit(num(K+"Es werden "+Z(V)+" m³ Erde gleichmäßig verteilt. Wie hoch wird die Schicht in cm?"+CA,h,"cm",e0+" → h = V : A = "+Z(V)+" m³ : "+Z(A)+" m² = "+Z(h/100)+" m = "+h+" cm"),"vo");}
+ const o=rnd(2,20),u=rnd(1,o-1),r=rnd(-3,0),s=r+rnd(3,6),I=INT(Z(r),Z(s),"(f(x) − g(x))"),J=INT(Z(r),Z(s),BE("f(x) − g(x)")),x=lv===0?rnd(0,1):rnd(0,2);
+ if(x===0)return mit(mc("f und g schneiden sich zwischen "+Z(r)+" und "+Z(s)+" mehrmals. Womit liefert das CAS sofort den ganzen Flächeninhalt zwischen den Graphen?","",J,[I,INT(Z(r),Z(s),"(f(x) + g(x))"),"solve(f(x) = g(x), x)"],"Mit Betragsstrichen zählt jede Teilfläche plus."),"de");
+ if(lv===0)return mit(num("Teilflächen zwischen den Graphen von "+Z(r)+" bis "+Z(s)+": Wo f oben liegt, sind es "+o+" FE, wo g oben liegt, "+u+" FE. Was zeigt das CAS für "+J+"?",o+u,"","Mit Betragsstrichen zählt alles plus: "+o+" + "+u+" = "+(o+u)),"de");
+ if(x===1)return mit(num("Teilflächen zwischen den Graphen: Wo f oben liegt, sind es "+o+" FE, wo g oben liegt, "+u+" FE. Was zeigt das CAS für "+I+"?",o-u,"","Wo g oben liegt, ist f(x) − g(x) negativ: "+o+" − "+u+" = "+(o-u)),"de");
+ return mit(num("Das CAS zeigt "+I+" = "+(o-u)+" und "+J+" = "+(o+u)+". Wie viele FE liegen dort, wo g oben ist?",u,"FE","("+(o+u)+" − "+(o-u)+") : 2 = "+u),"de");}
 return{a,b,c};
 })();
 
